@@ -840,12 +840,13 @@ PDF
 
 ### Definition of done
 
-- [ ] `npm run typecheck`, `npm test`, lint e build passam
+- [ ] `npm run verify` passa (typecheck, lint, format, testes, expo-doctor)
+- [ ] bundle Android (`npx expo export --platform android`) e, para UI/fluxo, `npm run e2e` passam
 - [ ] teste cobre comportamento novo ou regressão
 - [ ] documentação/ADR atualizado quando necessário
 - [ ] sem segredos no diff
 - [ ] assets atualizados quando houver mudança visual
-- [ ] versão atualizada quando aplicável
+- [ ] versão/versionCode atualizados quando aplicável
 
 ---
 
