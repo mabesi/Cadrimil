@@ -70,6 +70,10 @@ Textos visíveis (por exemplo `'Valores de Diárias'`) também podem ser usados,
 - **Coberto:** navegação, cálculo de período, AED, limpeza do formulário, salvar e excluir missão.
 - **Fora do escopo automatizado:** importação/exportação de arquivo (share sheet e seletor de documentos do sistema), geração de PDF (share sheet) e consentimento de anúncios (UMP). Esses fluxos continuam manuais até existir uma estratégia estável de mock/stub no dispositivo.
 
+## CI
+
+O workflow manual `.github/workflows/e2e-android.yml` executa `prebuild`, `assembleRelease` e os fluxos Maestro em um emulador Android (API 35). Ele não roda em todo push para não consumir ~20 minutos de runner; dispare em **Actions → E2E Android → Run workflow** antes de releases.
+
 ## Problemas comuns
 
 - `adb devices` vazio: autorize a depuração USB no aparelho e reconecte.
