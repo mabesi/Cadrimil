@@ -39,7 +39,7 @@
 
 ## 📋 Pré-requisitos
 
-- Node.js 24 LTS (ou 22.13+) — versão suportada pelo Expo SDK 58
+- Node.js 24 LTS (ou 22.13+) — versão suportada pelo Expo SDK 58 (`nvm use` lê o `.nvmrc`)
 - npm — o projeto utiliza `package-lock.json`
 - Android Studio com SDK e emulador para builds Android locais
 - Xcode (macOS) para builds iOS locais
