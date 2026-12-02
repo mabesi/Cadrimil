@@ -711,7 +711,7 @@ type MonetizationConfig = {
 - Faltam Data Safety/Nutrition Label e revisão jurídica formal.
 
 **Como generalizar**:
-- Mapa de dados: o que coleta, onde armazena, com quem compartilha, por quanto tempo.
+- Mapa de dados: o que coleta, onde armazena, com quem compartilha, por quanto tempo. No Cadrimil, ver `docs/store-release.md` para as respostas de Data Safety e o rascunho da ficha.
 - Política de privacidade versionada e datada.
 - Consentimento para anúncios quando exigido.
 - Data Safety (Google Play) e Privacy Nutrition Label (App Store) coerentes.

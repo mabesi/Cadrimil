@@ -144,6 +144,8 @@ eas build --platform android --profile production
 ```
 
 > O projeto já está vinculado a um projeto EAS em `app.config.ts`. Execute `eas login` antes dos builds na nuvem.
+>
+> Checklist de ficha, Data Safety e política de privacidade: [`docs/store-release.md`](./docs/store-release.md).
 
 ### Checklist de release
 

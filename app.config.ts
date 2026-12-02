@@ -50,6 +50,8 @@ function loadLocalAdConfig(): AdMobConfig {
 
 const localAdConfig = loadLocalAdConfig();
 
+const isProductionBuild = process.env.EAS_BUILD_PROFILE === 'production';
+
 const androidAppId =
     readEnv('ADMOB_ANDROID_APP_ID') ?? localAdConfig.androidAppId ?? TEST_ADMOB_IDS.androidAppId;
 const iosAppId = readEnv('ADMOB_IOS_APP_ID') ?? localAdConfig.iosAppId ?? TEST_ADMOB_IDS.iosAppId;
@@ -144,6 +146,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         package: 'com.mabesi.cadrimil',
         versionCode: 2,
         predictiveBackGestureEnabled: false,
+        // The dev client requests overlay permission for its floating menu.
+        // Store builds do not need it and Play policy restricts its use.
+        ...(isProductionBuild
+            ? { blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'] }
+            : {}),
         intentFilters: [
             {
                 action: 'VIEW',
