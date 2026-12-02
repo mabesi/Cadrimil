@@ -1,0 +1,42 @@
+appId: com.mabesi.cadrimil
+name: Minhas Missões
+---
+- launchApp:
+    clearState: true
+
+- tapOn:
+    id: mission-name-input
+- inputText: 'Missao Individual'
+- hideKeyboard
+
+- runFlow: ../subflows/periodo-individual.yaml
+
+# O período aparece marcado no resumo
+- scrollUntilVisible:
+    element: '✓ Minhas Missões'
+    direction: DOWN
+    timeout: 20000
+- assertVisible: '✓ Minhas Missões'
+
+# Salva e confere a visão individual
+- scrollUntilVisible:
+    element:
+      id: save-mission-button
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: save-mission-button
+- tapOn: 'OK'
+
+- tapOn:
+    id: tab-missoes
+- assertVisible: 'Minhas Missões \(1\)'
+
+# Expande o ano da seção individual (primeiro "1 missão")
+- tapOn:
+    text: '1 missão'
+    index: 0
+- assertVisible: 'Missao Individual'
+- assertVisible: 'Grupo A'
+- assertVisible:
+    text: '.*0\.5 diárias.*'

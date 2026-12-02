@@ -149,6 +149,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         package: 'com.mabesi.cadrimil',
         versionCode: 2,
         predictiveBackGestureEnabled: false,
+        // Missions contain unit/local data and there is no server backup.
+        allowBackup: false,
         // The dev client requests overlay permission for its floating menu.
         // Store builds do not need it and Play policy restricts its use.
         ...(isProductionBuild

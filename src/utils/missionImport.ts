@@ -11,6 +11,8 @@ export type MissionImportResult = { ok: true; mission: Mission } | { ok: false; 
 type UnwrappedMissionFile = { ok: true; value: unknown } | { ok: false; error: string };
 
 const MISSION_FILE_URL_PATTERN = new RegExp(`\\.${MISSION_FILE_EXTENSION}$`, 'i');
+const MAX_MISSION_FILE_BYTES = 2 * 1024 * 1024;
+const MAX_MISSION_PERIODS = 200;
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -70,6 +72,10 @@ export function validateMissionObject(value: unknown): MissionImportResult {
 
     if (!Array.isArray(value.periodos) || value.periodos.length === 0) {
         return invalid('O arquivo não contém nenhum período de missão.');
+    }
+
+    if (value.periodos.length > MAX_MISSION_PERIODS) {
+        return invalid(`O arquivo contém períodos demais (limite: ${MAX_MISSION_PERIODS}).`);
     }
 
     const usedIds = new Set<string>();
@@ -227,6 +233,16 @@ export async function readMissionFile(uri: string): Promise<MissionImportResult>
             temporaryFile = `${FileSystem.cacheDirectory}mission_import_${createId()}.${MISSION_FILE_EXTENSION}`;
             await FileSystem.copyAsync({ from: uri, to: temporaryFile });
             fileUri = temporaryFile;
+        }
+
+        const fileInfo = await FileSystem.getInfoAsync(fileUri);
+
+        if (!fileInfo.exists) {
+            return invalid('Arquivo não encontrado.');
+        }
+
+        if (typeof fileInfo.size === 'number' && fileInfo.size > MAX_MISSION_FILE_BYTES) {
+            return invalid('O arquivo de missão excede o limite de 2 MB.');
         }
 
         const content = await FileSystem.readAsStringAsync(fileUri);

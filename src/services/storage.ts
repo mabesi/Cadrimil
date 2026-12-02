@@ -35,6 +35,19 @@ interface ParsedMissions {
     needsRewrite: boolean;
 }
 
+// Serializes read-modify-write operations so concurrent saves (for example a
+// mission save while the snapshot migration runs) cannot overwrite each other.
+let writeQueue: Promise<unknown> = Promise.resolve();
+
+function withStorageLock<T>(operation: () => Promise<T>): Promise<T> {
+    const run = writeQueue.then(operation, operation);
+    writeQueue = run.then(
+        () => undefined,
+        () => undefined,
+    );
+    return run;
+}
+
 function isRecord(value: unknown): value is UnknownRecord {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -215,7 +228,7 @@ export async function loadMissionsWithStatus(): Promise<LoadedMissions> {
     if (!parsed.corrupted && parsed.needsRewrite) {
         // Best effort: if the rewrite fails the missions remain readable in
         // memory and the next successful write persists the new envelope.
-        await writeMissions(parsed.missions);
+        await withStorageLock(() => writeMissions(parsed.missions));
     }
 
     return { missions: parsed.missions, corrupted: parsed.corrupted };
@@ -242,49 +255,55 @@ async function writeMissions(missions: Mission[]): Promise<boolean> {
  * Refuses to overwrite a payload that could not be read.
  */
 export async function saveMissions(missions: Mission[]): Promise<boolean> {
-    const current = await readMissions();
+    return withStorageLock(async () => {
+        const current = await readMissions();
 
-    if (current.corrupted) {
-        console.error('Refusing to overwrite corrupted mission storage');
-        return false;
-    }
+        if (current.corrupted) {
+            console.error('Refusing to overwrite corrupted mission storage');
+            return false;
+        }
 
-    return writeMissions(missions);
+        return writeMissions(missions);
+    });
 }
 
 /**
  * Save or update a mission in AsyncStorage
  */
 export async function saveMission(mission: Mission): Promise<boolean> {
-    const current = await readMissions();
+    return withStorageLock(async () => {
+        const current = await readMissions();
 
-    if (current.corrupted) {
-        console.error('Refusing to overwrite corrupted mission storage');
-        return false;
-    }
+        if (current.corrupted) {
+            console.error('Refusing to overwrite corrupted mission storage');
+            return false;
+        }
 
-    const missions = current.missions;
-    const existingIndex = missions.findIndex((m) => m.id === mission.id);
+        const missions = current.missions;
+        const existingIndex = missions.findIndex((m) => m.id === mission.id);
 
-    if (existingIndex > -1) {
-        missions[existingIndex] = mission;
-    } else {
-        missions.push(mission);
-    }
+        if (existingIndex > -1) {
+            missions[existingIndex] = mission;
+        } else {
+            missions.push(mission);
+        }
 
-    return writeMissions(missions);
+        return writeMissions(missions);
+    });
 }
 
 /**
  * Delete a mission from AsyncStorage
  */
 export async function deleteMission(id: string): Promise<boolean> {
-    const current = await readMissions();
+    return withStorageLock(async () => {
+        const current = await readMissions();
 
-    if (current.corrupted) {
-        console.error('Refusing to overwrite corrupted mission storage');
-        return false;
-    }
+        if (current.corrupted) {
+            console.error('Refusing to overwrite corrupted mission storage');
+            return false;
+        }
 
-    return writeMissions(current.missions.filter((m) => m.id !== id));
+        return writeMissions(current.missions.filter((m) => m.id !== id));
+    });
 }

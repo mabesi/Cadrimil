@@ -25,6 +25,12 @@ function escapeHtml(value: string): string {
         .replace(/'/g, '&#39;');
 }
 
+// Avoids inherited prototype keys (for example "__proto__") when a mission was
+// imported with an unexpected group/localidade value.
+function lookupLabel(map: Record<string, string>, key: string): string {
+    return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : key;
+}
+
 /**
  * Generate HTML content for PDF. Exposed for tests and previews.
  */
@@ -43,8 +49,8 @@ export function generateMissionHTML(mission: Mission, data: CadrimilData): strin
         periodosHTML += `
       <tr style="border-bottom: 1px solid #e0e0e0;">
         <td style="padding: 10px;">${index + 1}</td>
-        <td style="padding: 10px; max-width: 150px; word-wrap: break-word;">${escapeHtml(period.grupo)} - ${escapeHtml(data.grupos[period.grupo] ?? period.grupo)}</td>
-        <td style="padding: 10px;">${escapeHtml(data.localidades[period.localidade] ?? period.localidade)}</td>
+        <td style="padding: 10px; max-width: 150px; word-wrap: break-word;">${escapeHtml(period.grupo)} - ${escapeHtml(lookupLabel(data.grupos, period.grupo))}</td>
+        <td style="padding: 10px;">${escapeHtml(lookupLabel(data.localidades, period.localidade))}</td>
         <td style="padding: 10px;">${period.quantidadeMilitares}</td>
         <td style="padding: 10px;">
           ${DateHelpers.format(period.dataInicio, 'dd/MM/yy')}<br>

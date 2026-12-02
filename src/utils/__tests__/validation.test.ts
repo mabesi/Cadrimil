@@ -74,4 +74,14 @@ describe('isCadrimilData', () => {
         negativeRate.diarias.A['1'] = -1;
         expect(isCadrimilData(negativeRate)).toBe(false);
     });
+
+    it('rejects decree links that are not https', () => {
+        const javascriptLink = makeData();
+        javascriptLink.decretos[0].link = 'javascript:alert(1)';
+        expect(isCadrimilData(javascriptLink)).toBe(false);
+
+        const httpLink = makeData();
+        httpLink.decretos[0].link = 'http://example.com';
+        expect(isCadrimilData(httpLink)).toBe(false);
+    });
 });

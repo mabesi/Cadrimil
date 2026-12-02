@@ -334,9 +334,14 @@ Cada lição recebe uma classificação:
   - **Tag**: `BASE`.
 
 - **AsyncStorage sem criptografia**.
-  - **Impacto**: dados de missão ficam legíveis no dispositivo.
-  - **Prevenção**: avaliar `expo-secure-store`/banco criptografado se houver dado sensível; avisar no export.
+  - **Impacto**: dados de missão ficam legíveis no dispositivo e entravam no Auto Backup do Android.
+  - **Prevenção**: avaliar `expo-secure-store`/banco criptografado se houver dado sensível; avisar no export. `android.allowBackup` agora é `false` para manter as missões fora do backup automático.
   - **Tag**: `ADAPT`.
+
+- **Escrita concorrente, importação sem limite e links não confiáveis** (corrigido em Dez/2026).
+  - **Decisão**: operações de storage passaram a ser serializadas por fila; importação limita arquivo a 2 MB e 200 períodos; links de decretos exigem `https:` na validação e antes de `Linking.openURL`; lookup de grupo/localidade no PDF ignora chaves herdadas do protótipo.
+  - **Efeito**: evita perda de missão em saves simultâneos, abuso de memória por intents externas e abertura de esquemas arbitrários.
+  - **Tag**: `BASE`.
 
 - **Sem crash reporting/analytics**.
   - **Impacto**: erros em produção passam despercebidos.
@@ -805,7 +810,7 @@ PDF
 - Teste manual no emulador/dispositivo.
 - Sem testes de componentes de UI; E2E Android coberto com Maestro.
 
-**Cobertura atual**: 77 testes unitários/integração em 10 arquivos (cálculos, AED, valores históricos, datas, contrato, agrupamento, formatação, cache de API, storage versionado, importação/exportação `.cmil`, API e PDF) e 3 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão). Ainda não há testes de componentes de UI isolados.
+**Cobertura atual**: 84 testes unitários/integração em 10 arquivos (cálculos, AED, valores históricos, datas, contrato, agrupamento, formatação, cache de API, storage versionado, importação/exportação `.cmil`, API e PDF) e 4 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão e Minhas Missões). Ainda não há testes de componentes de UI isolados.
 
 ### Pipeline recomendada
 

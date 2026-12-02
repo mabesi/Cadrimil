@@ -115,6 +115,24 @@ describe('generateMissionHTML', () => {
         expect(html).toContain('R$ 2.500,00');
     });
 
+    it('renders unknown or prototype-like group names without crashing', () => {
+        const mission = createMission({
+            periodos: [
+                {
+                    ...createMission().periodos[0],
+                    grupo: '__proto__',
+                    localidade: 'constructor',
+                    valorUnitario: 0,
+                },
+            ],
+        });
+
+        const html = generateMissionHTML(mission, data);
+
+        expect(html).toContain('__proto__ - __proto__');
+        expect(html).toContain('constructor');
+    });
+
     it('shows AED details only when included', () => {
         const withAed = generateMissionHTML(createMission({ incluirAED: true }), data);
         expect(withAed).toContain('Adicional de Embarque e Desembarque (AED)');

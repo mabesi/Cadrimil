@@ -10,6 +10,19 @@ export function DecreesScreen() {
     const { cadrimilData } = useData();
 
     const handleOpenLink = (url: string) => {
+        let protocol: string | null = null;
+
+        try {
+            protocol = new URL(url).protocol;
+        } catch {
+            protocol = null;
+        }
+
+        if (protocol !== 'https:') {
+            console.warn('Blocked non-https decree link');
+            return;
+        }
+
         Linking.openURL(url).catch((err) => {
             console.error('Error opening link:', err);
         });

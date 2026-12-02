@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mission } from '../../types';
 import {
     isLocalFileUrl,
     isMissionFileUrl,
     parseMissionFileContent,
+    readMissionFile,
     validateMissionObject,
 } from '../missionImport';
 import {
@@ -14,12 +15,20 @@ import {
     serializeMissionFileContent,
 } from '../missionSerialization';
 
-vi.mock('expo-file-system/legacy', () => ({
-    cacheDirectory: null,
-    documentDirectory: null,
+const fsMocks = vi.hoisted(() => ({
     copyAsync: vi.fn(),
     readAsStringAsync: vi.fn(),
     deleteAsync: vi.fn(),
+    getInfoAsync: vi.fn(),
+}));
+
+vi.mock('expo-file-system/legacy', () => ({
+    cacheDirectory: '/tmp/cache/',
+    documentDirectory: '/tmp/docs/',
+    copyAsync: fsMocks.copyAsync,
+    readAsStringAsync: fsMocks.readAsStringAsync,
+    deleteAsync: fsMocks.deleteAsync,
+    getInfoAsync: fsMocks.getInfoAsync,
 }));
 
 function createMission(overrides: Partial<Mission> = {}): Mission {
@@ -197,6 +206,19 @@ describe('mission file validation', () => {
         expect(new Set(ids).size).toBe(2);
     });
 
+    it('rejects files with too many periods', () => {
+        const base = serializeMissionDates(createMission());
+        const periodos = Array.from({ length: 201 }, (_, index) => ({
+            ...base.periodos[0],
+            id: `period-${index}`,
+        }));
+
+        expect(validateMissionObject({ ...base, periodos })).toEqual({
+            ok: false,
+            error: 'O arquivo contém períodos demais (limite: 200).',
+        });
+    });
+
     it('preserves legacy mission-level flags for the context migration', () => {
         const base = serializeMissionDates(createMission());
         const result = validateMissionObject({
@@ -226,6 +248,46 @@ describe('mission file validation', () => {
         expect(result.ok).toBe(true);
         if (!result.ok) return;
         expect(result.mission.aedValue).toBeUndefined();
+    });
+});
+
+describe('mission file reading limits', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it('rejects files larger than 2 MB before reading them', async () => {
+        fsMocks.getInfoAsync.mockResolvedValue({
+            exists: true,
+            size: 2 * 1024 * 1024 + 1,
+        });
+
+        await expect(readMissionFile('file:///tmp/too-big.cmil')).resolves.toEqual({
+            ok: false,
+            error: 'O arquivo de missão excede o limite de 2 MB.',
+        });
+        expect(fsMocks.readAsStringAsync).not.toHaveBeenCalled();
+    });
+
+    it('rejects missing files', async () => {
+        fsMocks.getInfoAsync.mockResolvedValue({ exists: false });
+
+        await expect(readMissionFile('file:///tmp/missing.cmil')).resolves.toEqual({
+            ok: false,
+            error: 'Arquivo não encontrado.',
+        });
+    });
+
+    it('reads a valid small file after the size check', async () => {
+        fsMocks.getInfoAsync.mockResolvedValue({ exists: true, size: 1024 });
+        fsMocks.readAsStringAsync.mockResolvedValue(
+            serializeMissionFileContent(createMission(), '1.0.2'),
+        );
+
+        const result = await readMissionFile('file:///tmp/missao.cmil');
+
+        expect(result.ok).toBe(true);
+        expect(fsMocks.readAsStringAsync).toHaveBeenCalledWith('file:///tmp/missao.cmil');
     });
 });
 

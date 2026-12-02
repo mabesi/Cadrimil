@@ -18,6 +18,16 @@ function isNonNegativeNumber(value: unknown): value is number {
     return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
 
+function isHttpsUrl(value: unknown): value is string {
+    if (!isNonEmptyString(value)) return false;
+
+    try {
+        return new URL(value).protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
 function isStringMap(value: unknown): value is Record<string, string> {
     if (!isRecord(value)) return false;
 
@@ -39,7 +49,7 @@ function isDecreto(value: unknown): value is Decreto {
         isNonEmptyString(value.title) &&
         isNonEmptyString(value.decree) &&
         isNonEmptyString(value.date) &&
-        isNonEmptyString(value.link)
+        isHttpsUrl(value.link)
     );
 }
 

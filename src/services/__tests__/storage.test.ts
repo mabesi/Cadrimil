@@ -224,6 +224,19 @@ describe('writes', () => {
         expect(envelope.missions[0].nomeMissao).toBe('Missão Editada');
     });
 
+    it('serializes concurrent saves so both missions persist', async () => {
+        await Promise.all([
+            saveMission(createMission({ id: 'mission-a', nomeMissao: 'Missão A' })),
+            saveMission(createMission({ id: 'mission-b', nomeMissao: 'Missão B' })),
+        ]);
+
+        const envelope = readStoredEnvelope();
+        expect(envelope.missions.map((mission) => mission.id).sort()).toEqual([
+            'mission-a',
+            'mission-b',
+        ]);
+    });
+
     it('deletes a mission and keeps the envelope', async () => {
         await saveMissions([
             createMission(),
