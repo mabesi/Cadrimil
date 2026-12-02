@@ -767,7 +767,7 @@ PDF
 
 - Camada de domínio explícita (`src/domain`) separada de UI.
 - Interfaces de repositório e casos de uso.
-- Error boundary global.
+- Error boundary: adotado (`src/components/AppErrorBoundary.tsx`) como último recurso, com ponto único para plugar crash reporting.
 - Camada de i18n.
 - Camada de observabilidade.
 - Testes de componentes de UI.
@@ -859,7 +859,7 @@ PDF
 - [ ] ESLint + Prettier
 - [ ] estrutura `screens/components/context/services/utils/types`
 - [ ] design tokens
-- [ ] error boundary
+- [x] error boundary
 - [ ] navegação tipada
 - [ ] validação nas fronteiras
 - [ ] i18n desde o início, se multi-idioma
