@@ -98,7 +98,7 @@ Cada lição recebe uma classificação:
 - **Strings em português hardcoded**: não há i18n.
 - **Sem observabilidade**: não há crash reporting, analytics ou logs estruturados.
 - **Dívidas de tipagem restantes**: casts de normalização de dados legados e uso de `expo-file-system/legacy`.
-- **Privacidade incompleta**: UMP implementado e política revisada, mas faltam Data Safety/Nutrition Label e revisão jurídica formal.
+- **Privacidade em revisão**: UMP implementado e política revisada (inclui AsyncStorage não criptografado, anúncios não personalizados e ausência de telemetria); respostas de Data Safety estão em `docs/store-release.md`. Faltam publicação da URL da política, preenchimento no Play Console e revisão jurídica formal.
 - **iOS fora do escopo do lançamento inicial**: o lançamento será somente Android; UTI e `CFBundleDocumentTypes` para `.cmil` já estão em `app.config.ts`, mas validação em dispositivo iOS e ajustes de date picker ficam para depois do lançamento.
 
 ---
