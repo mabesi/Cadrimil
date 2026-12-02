@@ -11,7 +11,7 @@ Checklist e respostas de referência para o Google Play. O lançamento inicial �
 | Versão atual | `1.0.2` (versionCode remoto: 2 → próximo build 3) |
 | Categoria sugerida | Ferramentas (Tools) |
 | Público | Adultos (militares e usuários do cálculo de diárias) |
-| Anúncios | Sim (AdMob, premiado opt-in) |
+| Anúncios | Sim (AdMob, premiado opt-in; modo teste/real controlado por `realAds` remoto) |
 | Conta | Não há login nem cadastro |
 
 ## Ficha da loja
@@ -92,6 +92,8 @@ Se o crash reporting for adicionado no futuro, revisar esta seção (dados de di
 - [ ] `npx expo run:android --variant release` ou build EAS instalado e aberto em aparelho limpo.
 - [x] `npm run e2e` verde em dispositivo Android.
 - [x] Política de privacidade publicada e URL preenchida.
+- [ ] Manter `realAds: false` durante os testes fechados e publicar `realAds: true` no `appconfig.json` antes do rollout, validando um anúncio real.
+- [ ] Revisar a política de privacidade e as opções de consentimento de anúncios.
 - [ ] Data Safety respondido conforme a tabela acima.
 - [ ] Declaração de anúncios e classificação de conteúdo revisadas.
 - [ ] Screenshots: cálculo com período, resumo/total, Minhas Missões, Tabelas e Ajuda.

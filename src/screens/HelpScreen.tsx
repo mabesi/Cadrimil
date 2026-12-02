@@ -9,12 +9,10 @@ import {
     Linking,
     LayoutAnimation,
     Alert,
-    Platform,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Constants from 'expo-constants';
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
 import {
     AdsConsent,
@@ -24,6 +22,7 @@ import {
 } from 'react-native-google-mobile-ads';
 import { GlobalStyles } from '../constants/styles';
 import { Colors } from '../constants/colors';
+import { useConfig } from '../context/ConfigContext';
 import type { RootStackParamList } from '../navigation/types';
 
 interface AccordionItemProps {
@@ -57,23 +56,25 @@ export function HelpScreen() {
     const [expandedSection, setExpandedSection] = useState<string | null>(null);
     const [adsAllowed, setAdsAllowed] = useState<boolean | null>(__DEV__ ? true : null);
     const [privacyOptionsRequired, setPrivacyOptionsRequired] = useState(false);
+    const { realAds, loading: configLoading } = useConfig();
 
-    // Use the provided Ad Unit ID from config or Test ID for development.
-    // The ID is managed in adConfig.js / ADMOB_* env vars via app.config.ts.
-    const configuredAdUnitId =
-        Platform.OS === 'ios'
-            ? Constants.expoConfig?.extra?.adMob?.iosRewardedUnitId
-            : Constants.expoConfig?.extra?.adMob?.androidRewardedUnitId;
-    const adUnitId = __DEV__ ? TestIds.REWARDED : configuredAdUnitId || TestIds.REWARDED;
+    // The remote appconfig.json decides whether ads are shown and whether the
+    // real unit is used. Until it loads (or when realAds is false) the official
+    // Google test unit is used, so a bad config can never serve real ads.
+    const publicRewardedUnitId = process.env.EXPO_PUBLIC_ADMOB_REWARDED_ID;
+    const adUnitId =
+        realAds && !configLoading && publicRewardedUnitId ? publicRewardedUnitId : TestIds.REWARDED;
 
-    const rewarded = useRewardedAd(adsAllowed ? adUnitId : null, {
+    const rewarded = useRewardedAd(realAds && adsAllowed ? adUnitId : null, {
         requestNonPersonalizedAdsOnly: true,
     });
     const { isLoaded, isShowing, isClosed, error, load, show, isEarnedReward } = rewarded;
 
-    // In production, ask for UMP consent before loading any ad.
+    // In production, ask for UMP consent before loading any ad. No consent or
+    // ad request happens while the remote config keeps ads disabled.
     React.useEffect(() => {
         if (__DEV__) return;
+        if (!realAds || configLoading) return;
 
         let mounted = true;
 
@@ -95,27 +96,27 @@ export function HelpScreen() {
         return () => {
             mounted = false;
         };
-    }, []);
+    }, [realAds, configLoading]);
 
     React.useEffect(() => {
-        if (adsAllowed) {
+        if (adsAllowed && realAds) {
             load();
         }
-    }, [adsAllowed, load]);
+    }, [adsAllowed, realAds, load]);
 
     React.useEffect(() => {
-        if (isEarnedReward) {
+        if (isEarnedReward && realAds) {
             Alert.alert('Obrigado!', 'Obrigado por apoiar o desenvolvimento do Cadrimil!');
         }
-    }, [isEarnedReward]);
+    }, [isEarnedReward, realAds]);
 
     // The rewarded ad is consumed after being shown. Load a new one so the
     // button remains useful the next time the user opens Help.
     React.useEffect(() => {
-        if (isClosed && adsAllowed) {
+        if (isClosed && adsAllowed && realAds) {
             load();
         }
-    }, [isClosed, adsAllowed, load]);
+    }, [isClosed, adsAllowed, realAds, load]);
 
     const handleWatchAd = () => {
         if (!adsAllowed) {
@@ -212,30 +213,33 @@ export function HelpScreen() {
                             <Text style={styles.donationButtonText}>DOAR</Text>
                         </TouchableOpacity>
 
-                        <TouchableOpacity
-                            style={[
-                                styles.customDonationButton,
-                                styles.adButton,
-                                !adsAllowed && styles.disabledButton,
-                            ]}
-                            onPress={handleWatchAd}
-                            activeOpacity={0.7}
-                            disabled={!adsAllowed}
-                            accessibilityRole="button"
-                            accessibilityState={{ disabled: !adsAllowed }}
-                        >
-                            <Text style={styles.adIcon}>📺</Text>
-                            <Text style={styles.adButtonText}>{adButtonLabel}</Text>
-                        </TouchableOpacity>
+                        {realAds && (
+                            <TouchableOpacity
+                                style={[
+                                    styles.customDonationButton,
+                                    styles.adButton,
+                                    !adsAllowed && styles.disabledButton,
+                                ]}
+                                onPress={handleWatchAd}
+                                activeOpacity={0.7}
+                                disabled={!adsAllowed}
+                                accessibilityRole="button"
+                                accessibilityState={{ disabled: !adsAllowed }}
+                                testID="help-ad-button"
+                            >
+                                <Text style={styles.adIcon}>📺</Text>
+                                <Text style={styles.adButtonText}>{adButtonLabel}</Text>
+                            </TouchableOpacity>
+                        )}
                     </View>
 
-                    {error && (
+                    {realAds && error && (
                         <Text style={styles.adErrorText} accessibilityLiveRegion="polite">
                             Não foi possível carregar o anúncio.
                         </Text>
                     )}
 
-                    {privacyOptionsRequired && (
+                    {realAds && privacyOptionsRequired && (
                         <TouchableOpacity
                             style={styles.privacyButton}
                             onPress={handlePrivacyOptions}

@@ -22,16 +22,16 @@ Correções automáticas: `npm run lint:fix` e `npm run format`. Verificação c
 
 ## Estrutura
 
-| Caminho                          | Responsabilidade                                                         |
-| -------------------------------- | ------------------------------------------------------------------------ |
-| `src/screens` / `src/components` | UI e interação                                                           |
-| `src/context`                    | `DataContext` (dados remotos) e `MissionContext` (missão atual/salvas)   |
-| `src/services`                   | API (timeout/retry), storage versionado, cache                           |
-| `src/utils`                      | Regras puras: cálculos, datas, formatação, validação, import/export, PDF |
-| `src/constants`                  | Cores, estilos e identidade do arquivo `.cmil`                           |
-| `plugins/`                       | Config plugins aplicados no `prebuild`                                   |
-| `.maestro/`                      | Fluxos E2E Android                                                       |
-| `docs/`                          | Lições, AdMob, E2E e checklist de loja                                   |
+| Caminho                          | Responsabilidade                                                                                         |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `src/screens` / `src/components` | UI e interação                                                                                           |
+| `src/context`                    | `ConfigContext` (realAds remoto), `DataContext` (dados remotos) e `MissionContext` (missão atual/salvas) |
+| `src/services`                   | API (timeout/retry), appconfig remoto, storage versionado, cache                                         |
+| `src/utils`                      | Regras puras: cálculos, datas, formatação, validação, import/export, PDF                                 |
+| `src/constants`                  | Cores, estilos e identidade do arquivo `.cmil`                                                           |
+| `plugins/`                       | Config plugins aplicados no `prebuild`                                                                   |
+| `.maestro/`                      | Fluxos E2E Android                                                                                       |
+| `docs/`                          | Lições, AdMob, E2E e checklist de loja                                                                   |
 
 ## Regras
 
@@ -42,7 +42,8 @@ Correções automáticas: `npm run lint:fix` e `npm run format`. Verificação c
 - Preserve valores históricos: não recalcule missões salvas com a tabela atual.
 - `android/` e `ios/` são gerados e não versionados. Mudanças nativas vão em `app.config.ts` ou `plugins/`.
 - O build release usa R8. A regra `-keep class * extends androidx.room.RoomDatabase { *; }` é obrigatória (Room/WorkManager) e é aplicada por `plugins/withRoomProguardRules.js`.
-- Não adicione segredos. IDs do AdMob vêm de `ADMOB_*`, `adConfig.js` (local) ou `adConfig.example.js`.
+- Não adicione segredos. IDs do AdMob vêm de `EXPO_PUBLIC_ADMOB_*` no EAS, com `ADMOB_*`/`adConfig.js` como fallback.
+- Anúncios são controlados por `realAds` em `https://apps.mabesi.dev/appconfig.json`; sem `realAds: true` o bloco fica oculto e só a unidade de teste é usada.
 - Antes de declarar concluído: typecheck, lint, format check e testes verdes. Mudou UI/fluxo? Rode o E2E em emulador.
 
 ## Antes de release

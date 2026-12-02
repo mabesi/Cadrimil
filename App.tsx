@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer, type LinkingOptions } from '@react-navigation/native';
 import { DataProvider } from './src/context/DataContext';
 import { MissionProvider, useMission } from './src/context/MissionContext';
+import { ConfigProvider } from './src/context/ConfigContext';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { AppErrorBoundary } from './src/components/AppErrorBoundary';
 import { View, StyleSheet, Text, Alert } from 'react-native';
@@ -94,20 +95,22 @@ export default function App() {
     return (
         <SafeAreaProvider>
             <AppErrorBoundary>
-                <DataProvider>
-                    <MissionProvider>
-                        <DeepLinkHandler />
-                        <View style={styles.container}>
-                            <NavigationContainer
-                                linking={linking}
-                                fallback={<Text>Carregando...</Text>}
-                            >
-                                <AppNavigator />
-                            </NavigationContainer>
-                            <StatusBar style="light" />
-                        </View>
-                    </MissionProvider>
-                </DataProvider>
+                <ConfigProvider>
+                    <DataProvider>
+                        <MissionProvider>
+                            <DeepLinkHandler />
+                            <View style={styles.container}>
+                                <NavigationContainer
+                                    linking={linking}
+                                    fallback={<Text>Carregando...</Text>}
+                                >
+                                    <AppNavigator />
+                                </NavigationContainer>
+                                <StatusBar style="light" />
+                            </View>
+                        </MissionProvider>
+                    </DataProvider>
+                </ConfigProvider>
             </AppErrorBoundary>
         </SafeAreaProvider>
     );

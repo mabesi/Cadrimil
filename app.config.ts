@@ -56,14 +56,26 @@ const localAdConfig = loadLocalAdConfig();
 const isProductionBuild = process.env.EAS_BUILD_PROFILE === 'production';
 
 const androidAppId =
-    readEnv('ADMOB_ANDROID_APP_ID') ?? localAdConfig.androidAppId ?? TEST_ADMOB_IDS.androidAppId;
-const iosAppId = readEnv('ADMOB_IOS_APP_ID') ?? localAdConfig.iosAppId ?? TEST_ADMOB_IDS.iosAppId;
+    readEnv('EXPO_PUBLIC_ADMOB_ANDROID_APP_ID') ??
+    readEnv('ADMOB_ANDROID_APP_ID') ??
+    localAdConfig.androidAppId ??
+    TEST_ADMOB_IDS.androidAppId;
+const iosAppId =
+    readEnv('EXPO_PUBLIC_ADMOB_IOS_APP_ID') ??
+    readEnv('ADMOB_IOS_APP_ID') ??
+    localAdConfig.iosAppId ??
+    TEST_ADMOB_IDS.iosAppId;
+// A single rewarded unit is used by both platforms, matching the app config
+// contract; the legacy platform-specific variables are still accepted.
+const publicRewardedUnitId = readEnv('EXPO_PUBLIC_ADMOB_REWARDED_ID');
 const androidAdUnitId =
+    publicRewardedUnitId ??
     readEnv('ADMOB_ANDROID_REWARDED_UNIT_ID') ??
     localAdConfig.androidAdUnitId ??
     localAdConfig.adUnitId ??
     TEST_ADMOB_IDS.adUnitId;
 const iosAdUnitId =
+    publicRewardedUnitId ??
     readEnv('ADMOB_IOS_REWARDED_UNIT_ID') ??
     localAdConfig.iosAdUnitId ??
     localAdConfig.adUnitId ??
@@ -97,9 +109,9 @@ function validateProductionAdMobConfig(): void {
     if (usesTestIds || invalidFormat) {
         throw new Error(
             'AdMob: o build de produção não pode usar IDs de teste/exemplo. ' +
-                'Configure ADMOB_ANDROID_APP_ID, ADMOB_IOS_APP_ID, ' +
-                'ADMOB_ANDROID_REWARDED_UNIT_ID e ADMOB_IOS_REWARDED_UNIT_ID ' +
-                'no ambiente "production" do EAS (eas env:set) ou no arquivo adConfig.js.',
+                'Configure EXPO_PUBLIC_ADMOB_ANDROID_APP_ID e EXPO_PUBLIC_ADMOB_REWARDED_ID ' +
+                '(ou ADMOB_ANDROID_APP_ID/ADMOB_ANDROID_REWARDED_UNIT_ID) no ambiente ' +
+                '"production" do EAS (eas env:set) ou no arquivo adConfig.js.',
         );
     }
 }
@@ -197,10 +209,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     extra: {
         eas: {
             projectId: '80c6f68f-a84d-4cc4-8fe8-211ae8f0fb25',
-        },
-        adMob: {
-            androidRewardedUnitId: androidAdUnitId,
-            iosRewardedUnitId: iosAdUnitId,
         },
     },
 });

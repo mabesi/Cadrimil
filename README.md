@@ -52,18 +52,32 @@
 
 ## ⚙️ Configuração inicial
 
-Os IDs do AdMob vêm de variáveis de ambiente lidas pelo `app.config.ts`. A precedência é:
+Os IDs do AdMob seguem o mesmo esquema dos outros apps Mabesi. O **App ID nativo** é lido pelo `app.config.ts` nesta ordem:
 
-1. variáveis `ADMOB_*` do ambiente;
-2. `adConfig.js` local (não versionado);
-3. `adConfig.example.js` versionado, com IDs de teste do Google.
+1. `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID` / `EXPO_PUBLIC_ADMOB_IOS_APP_ID`;
+2. `ADMOB_ANDROID_APP_ID` / `ADMOB_IOS_APP_ID` (legado);
+3. `adConfig.js` local (não versionado);
+4. `adConfig.example.js` versionado, com IDs de teste do Google.
+
+A **unidade premiada** é escolhida em runtime: com `realAds: true` e `EXPO_PUBLIC_ADMOB_REWARDED_ID` definida, usa a unidade real; caso contrário, usa a unidade de teste oficial. Com `realAds: false` o anúncio **não é carregado** (o bloco fica oculto).
 
 | Variável | Uso |
 |---|---|
-| `ADMOB_ANDROID_APP_ID` | App ID Android (`ca-app-pub-...~...`) |
-| `ADMOB_IOS_APP_ID` | App ID iOS (`ca-app-pub-...~...`) |
-| `ADMOB_ANDROID_REWARDED_UNIT_ID` | Bloco premiado Android (`ca-app-pub-.../...`) |
-| `ADMOB_IOS_REWARDED_UNIT_ID` | Bloco premiado iOS (`ca-app-pub-.../...`) |
+| `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID` | App ID Android (`ca-app-pub-...~...`) |
+| `EXPO_PUBLIC_ADMOB_IOS_APP_ID` | App ID iOS (`ca-app-pub-...~...`) |
+| `EXPO_PUBLIC_ADMOB_REWARDED_ID` | Bloco premiado (`ca-app-pub-.../...`) |
+| `EXPO_PUBLIC_CONFIG_URL` | URL do `appconfig.json` remoto |
+| `ADMOB_*` | Nomes legados, ainda aceitos como fallback |
+
+O modo de anúncio vem de **`https://apps.mabesi.dev/appconfig.json`**:
+
+```json
+{
+  "cadrimil": { "realAds": false, "launched": "...", "updated": "..." }
+}
+```
+
+Com `realAds: false` (ou enquanto a configuração carrega), o bloco de anúncio fica **oculto** e nenhum anúncio é carregado. Ao publicar `realAds: true`, a próxima abertura do app mostra o bloco e usa a unidade real. A configuração tem timeout de 5s e cache local; se a rede falhar, mantém o último valor válido ou o padrão `false`.
 
 Para desenvolvimento local, copie o arquivo de exemplo e preencha os IDs reais quando estiverem disponíveis:
 
@@ -73,22 +87,24 @@ cp .env.example .env
 
 O `.env` não é versionado. Outra opção é copiar `adConfig.example.js` para `adConfig.js` e editar os valores.
 
-> **Como o `adConfig.js` chega ao EAS:** ele é ignorado pelo Git, mas **não** pelo `.easignore`, então é incluído no archive enviado pelo `eas build`/`eas build:inspect` (verificado). Builds disparados diretamente pelo GitHub não têm arquivos não versionados: nesse caso, use `ADMOB_*` no EAS. As variáveis de ambiente sempre têm precedência sobre o arquivo.
+> **Como os IDs chegam ao EAS:** o `.env` é ignorado pelo Git **e pelo `.easignore`**, então não entra no archive. Para builds na nuvem, use variáveis `EXPO_PUBLIC_*` no EAS (ver abaixo). O `adConfig.js` continua como fallback para builds disparados pelo EAS CLI, pois o `.easignore` não o ignora; builds via GitHub não têm esse arquivo. As variáveis de ambiente sempre têm precedência.
 >
-> No Android, `adConfig.js` tem App ID e bloco premiado reais. O `iosAppId` atual é o ID de teste do Google e o iOS está fora do escopo do lançamento inicial. Mantenha **uma única chave por ID**: chaves duplicadas (test + real) fazem a última vencer e quebram o lint.
+> No Android, os IDs reais estão no `adConfig.js` e no ambiente `production` do EAS. O `iosAppId` atual é o ID de teste do Google e o iOS está fora do escopo do lançamento inicial. Mantenha **uma única chave por ID**: chaves duplicadas (test + real) fazem a última vencer e quebram o lint.
 
 ### Variáveis no EAS
 
-Cadastre as quatro variáveis no ambiente `production` (e, se desejar, em `preview`/`development`) usando o EAS CLI:
+Para builds na nuvem, configure as variáveis no ambiente `production`:
 
 ```bash
-eas env:set --name ADMOB_ANDROID_APP_ID --value "ca-app-pub-...~..." --environment production --visibility sensitive
-eas env:set --name ADMOB_IOS_APP_ID --value "ca-app-pub-...~..." --environment production --visibility sensitive
-eas env:set --name ADMOB_ANDROID_REWARDED_UNIT_ID --value "ca-app-pub-.../..." --environment production --visibility sensitive
-eas env:set --name ADMOB_IOS_REWARDED_UNIT_ID --value "ca-app-pub-.../..." --environment production --visibility sensitive
+eas env:set production --name EXPO_PUBLIC_ADMOB_ANDROID_APP_ID \
+  --value "ca-app-pub-...~..." --visibility plaintext --non-interactive
+eas env:set production --name EXPO_PUBLIC_ADMOB_REWARDED_ID \
+  --value "ca-app-pub-.../..." --visibility plaintext --non-interactive
+# Opcional, quando o iOS entrar no escopo:
+# eas env:set production --name EXPO_PUBLIC_ADMOB_IOS_APP_ID --value "ca-app-pub-...~..." --visibility plaintext --non-interactive
 ```
 
-Os perfis do `eas.json` já apontam para os ambientes `development`, `preview` e `production`.
+As variáveis `EXPO_PUBLIC_*` são embutidas no bundle (trate os IDs como públicos; eles aparecem no APK de qualquer forma). O ambiente `production` já tem `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID` e `EXPO_PUBLIC_ADMOB_REWARDED_ID` configuradas. Os perfis do `eas.json` apontam para `development`, `preview` e `production`.
 
 > Referência completa do esquema: [`docs/admob.md`](./docs/admob.md).
 

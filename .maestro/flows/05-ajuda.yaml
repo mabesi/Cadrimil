@@ -1,0 +1,18 @@
+appId: com.mabesi.cadrimil
+name: Ajuda e doação
+---
+- launchApp:
+    clearState: true
+
+- tapOn:
+    id: help-button
+- assertVisible: 'Como Usar'
+- assertVisible: '.*Gostou do app\?.*'
+- assertVisible: 'DOAR'
+- assertNotVisible:
+    id: help-ad-button
+
+- tapOn: '← Voltar'
+- assertVisible:
+    id: tab-calculo
+- assertVisible: 'Dados da Missão'

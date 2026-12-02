@@ -67,7 +67,7 @@ Cada lição recebe uma classificação:
 | L-027 | Timeout e retry seletivo na API | `BASE` | Adotado |
 | L-028 | Cache monotônico e contrato completo da matriz | `BASE` | Adotado |
 | L-029 | Importação validada e confirmação de substituição | `BASE` | Adotado |
-| L-030 | Anúncios por ambiente com guarda de release | `BASE` | Adotado |
+| L-030 | Anúncios por ambiente e modo remoto (`realAds`) | `BASE` | Adotado |
 | L-031 | Testes unitários puros e CI mínimo | `BASE` | Adotado |
 | L-032 | Dependências implícitas e lockfile | `ANTI` | Adotado |
 | L-033 | Build release minificado e regras de keep | `BASE` | Adotado |
@@ -390,9 +390,9 @@ Cada lição recebe uma classificação:
   - **Efeito**: round-trip portável, evolução de formato segura e menor risco de estado inválido.
   - **Tag**: `BASE`.
 
-- **AdMob por ambiente** (`L-030`).
-  - **Decisão**: `ADMOB_*` no EAS, fallback local/exemplo, guarda de produção por plataforma, UMP antes do anúncio, recarga após `CLOSED` e retry em erro.
-  - **Efeito**: reduz risco de publicar ID de teste e mantém o botão funcional após consumir o anúncio.
+- **AdMob por ambiente e modo remoto** (`L-030`).
+  - **Decisão**: App ID via `EXPO_PUBLIC_ADMOB_*` no EAS (fallback `ADMOB_*`/`adConfig.js`), unidade premiada real via `EXPO_PUBLIC_ADMOB_REWARDED_ID`, modo teste/real controlado por `realAds` em `https://apps.mabesi.dev/appconfig.json`, cache local com timeout, guarda de produção, UMP apenas com anúncios ativos e recarga após `CLOSED`.
+  - **Efeito**: dá para ligar anúncios sem publicar novo build, nunca serve anúncio real por acidente e mantém o botão funcional após consumir o anúncio.
   - **Tag**: `BASE`.
 
 - **Testes e CI** (`L-031`).
@@ -820,7 +820,7 @@ PDF
 - Teste manual no emulador/dispositivo.
 - Sem testes de componentes de UI; E2E Android coberto com Maestro.
 
-**Cobertura atual**: 90 testes unitários/integração em 11 arquivos (cálculos, AED, valores históricos, migração de snapshots, datas, contrato, agrupamento, formatação, cache de API, storage versionado, importação/exportação `.cmil`, API e PDF) e 4 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão e Minhas Missões). Ainda não há testes de componentes de UI isolados.
+**Cobertura atual**: 95 testes unitários/integração em 12 arquivos (cálculos, AED, valores históricos, migração de snapshots, datas, contrato, agrupamento, formatação, cache de API, configuração remota, storage versionado, importação/exportação `.cmil`, API e PDF) e 5 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão, Minhas Missões e Ajuda/ads ocultos). Ainda não há testes de componentes de UI isolados.
 
 ### Pipeline recomendada
 
