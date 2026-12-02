@@ -26,9 +26,9 @@ function escapeHtml(value: string): string {
 }
 
 /**
- * Generate HTML content for PDF
+ * Generate HTML content for PDF. Exposed for tests and previews.
  */
-function generateMissionHTML(mission: Mission, data: CadrimilData): string {
+export function generateMissionHTML(mission: Mission, data: CadrimilData): string {
     let periodosHTML = '';
 
     mission.periodos.forEach((period, index) => {

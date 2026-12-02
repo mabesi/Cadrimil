@@ -90,7 +90,7 @@ Cada lição recebe uma classificação:
 
 ### O que precisa amadurecer
 
-- **Sem testes de integração/E2E**: lint e format check foram adotados (ESLint + Prettier); ainda faltam testes de integração e E2E.
+- **Sem testes de UI/E2E**: lint e format check foram adotados (ESLint + Prettier), assim como testes de storage, importação, API e PDF; ainda faltam testes de UI e E2E.
 - **Atualização offline ainda básica**: há fallback, timeout, retry e cache monotônico, mas falta sincronização em background e teste automatizado do fluxo.
 - **Versionamento de schema em evolução**: o JSON remoto é validado com `schemaVersion` exato; o storage local usa envelope v2 com migração do formato legado; o `.cmil` usa envelope v1 com leitura retrocompatível.
 - **Strings em português hardcoded**: não há i18n.
@@ -307,7 +307,7 @@ Cada lição recebe uma classificação:
 
 - **Ausência de ESLint/Prettier; corrigido** (nov/2026, reforçado em dez/2026).
   - **Impacto**: erros só aparecem em runtime ou em revisão manual.
-  - **Prevenção**: pipeline mínima (`typecheck`, `lint`, `format:check`, `test`, `build`) e branch protection. Hoje há ESLint (`eslint-config-expo`), Prettier, typecheck, Vitest e CI; faltam testes de integração/E2E.
+  - **Prevenção**: pipeline mínima (`typecheck`, `lint`, `format:check`, `test`, `build`) e branch protection. Hoje há ESLint (`eslint-config-expo`), Prettier, typecheck, Vitest (unitários e integração de storage/importação/API/PDF) e CI; faltam testes de UI/E2E.
   - **Tag**: `BASE`.
 
 - **Uso de `any`, `as never` e `@ts-ignore`** (corrigido).
@@ -762,7 +762,7 @@ PDF
 - Error boundary global.
 - Camada de i18n.
 - Camada de observabilidade.
-- Testes de integração/E2E.
+- Testes de UI/E2E.
 
 ---
 
@@ -794,9 +794,9 @@ PDF
 - `npm test` — testes unitários com Vitest.
 - CI no GitHub Actions: `npm ci`, lint, format check, typecheck, testes e `expo-doctor`.
 - Teste manual no emulador/dispositivo.
-- Sem testes de integração ou E2E.
+- Sem testes de UI ou E2E.
 
-**Cobertura atual**: 44 testes em 6 arquivos, cobrindo cálculo de diárias, AED, valores históricos, validação do contrato, agrupamento por ano, formatação monetária, storage versionado (migração, corrupção e CRUD) e importação/exportação `.cmil`. Ainda não há testes de PDF, API e UI.
+**Cobertura atual**: 62 testes em 8 arquivos, cobrindo cálculo de diárias, AED, valores históricos, validação do contrato, agrupamento por ano, formatação monetária, storage versionado (migração, corrupção e CRUD), importação/exportação `.cmil`, API (timeout, retry e contrato) e geração/exportação de PDF. Ainda não há testes de UI/E2E.
 
 ### Pipeline recomendada
 
@@ -1029,7 +1029,7 @@ src/
 
 ## 12. Próximos passos sugeridos
 
-1. Fechar dívidas do Cadrimil: testes de integração/E2E restantes (PDF, API e UI), validação iOS de `.cmil`/date picker, Data Safety/Nutrition Label e observabilidade.
+1. Fechar dívidas do Cadrimil: testes de UI/E2E, validação iOS de `.cmil`/date picker, Data Safety/Nutrition Label e observabilidade.
 2. Consolidar este documento com os equivalentes de outros projetos.
 3. Marcar cada lição como `BASE`, `ADAPT` ou `SPEC`.
 4. Definir o conjunto mínimo `BASE` (regras, estrutura, comandos, CI, privacidade).
