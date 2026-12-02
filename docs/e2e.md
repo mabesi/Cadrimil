@@ -45,7 +45,7 @@ Os fluxos ficam em `.maestro/flows/` e os blocos reutilizáveis em `.maestro/sub
 | `02-calculo.yaml` | Preenche localidade, grupo e quantidade, adiciona período, inclui AED e limpa o formulário com confirmação |
 | `03-salvar-missao.yaml` | Salva uma missão, confere na aba Missões, expande o ano e exclui a missão |
 | `04-minhas-missoes.yaml` | Marca um período em Minhas Missões, salva e confere a visão individual e o total |
-| `05-ajuda.yaml` | Abre a Ajuda, valida a doação e garante que o bloco de anúncio fica oculto com `realAds: false` |
+| `05-ajuda.yaml` | Abre a Ajuda, valida a doação e o bloco de anúncio visível (unidade de teste com `realAds: false`) |
 
 Cada fluxo começa com `launchApp: clearState: true`, então o AsyncStorage é zerado e os testes são independentes.
 
@@ -69,7 +69,7 @@ Textos visíveis (por exemplo `'Valores de Diárias'`) também podem ser usados,
 
 ## Escopo atual
 
-- **Coberto:** navegação, cálculo de período, AED, limpeza do formulário, salvar/excluir missão, a visão de Minhas Missões e a Ajuda com o bloco de anúncio oculto (`realAds: false`).
+- **Coberto:** navegação, cálculo de período, AED, limpeza do formulário, salvar/excluir missão, a visão de Minhas Missões e a Ajuda com o bloco de anúncio visível (unidade de teste).
 - **Fora do escopo automatizado:** importação/exportação de arquivo (share sheet e seletor de documentos do sistema), geração de PDF (share sheet) e consentimento de anúncios (UMP). Esses fluxos continuam manuais até existir uma estratégia estável de mock/stub no dispositivo.
 
 ## CI

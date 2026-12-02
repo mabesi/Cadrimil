@@ -43,7 +43,7 @@ Correções automáticas: `npm run lint:fix` e `npm run format`. Verificação c
 - `android/` e `ios/` são gerados e não versionados. Mudanças nativas vão em `app.config.ts` ou `plugins/`.
 - O build release usa R8. A regra `-keep class * extends androidx.room.RoomDatabase { *; }` é obrigatória (Room/WorkManager) e é aplicada por `plugins/withRoomProguardRules.js`.
 - Não adicione segredos. IDs do AdMob vêm de `EXPO_PUBLIC_ADMOB_*` no EAS, com `ADMOB_*`/`adConfig.js` como fallback.
-- Anúncios são controlados por `realAds` em `https://apps.mabesi.dev/appconfig.json`; sem `realAds: true` o bloco fica oculto e só a unidade de teste é usada.
+- Anúncios são controlados por `realAds` em `https://apps.mabesi.dev/appconfig.json`: `false` usa a unidade de teste, `true` usa a unidade real. O bloco é sempre exibido.
 - Antes de declarar concluído: typecheck, lint, format check e testes verdes. Mudou UI/fluxo? Rode o E2E em emulador.
 
 ## Antes de release

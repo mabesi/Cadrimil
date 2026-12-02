@@ -820,7 +820,7 @@ PDF
 - Teste manual no emulador/dispositivo.
 - Sem testes de componentes de UI; E2E Android coberto com Maestro.
 
-**Cobertura atual**: 95 testes unitários/integração em 12 arquivos (cálculos, AED, valores históricos, migração de snapshots, datas, contrato, agrupamento, formatação, cache de API, configuração remota, storage versionado, importação/exportação `.cmil`, API e PDF) e 5 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão, Minhas Missões e Ajuda/ads ocultos). Ainda não há testes de componentes de UI isolados.
+**Cobertura atual**: 95 testes unitários/integração em 12 arquivos (cálculos, AED, valores históricos, migração de snapshots, datas, contrato, agrupamento, formatação, cache de API, configuração remota, storage versionado, importação/exportação `.cmil`, API e PDF) e 5 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão, Minhas Missões e Ajuda/anúncio de teste). Ainda não há testes de componentes de UI isolados.
 
 ### Pipeline recomendada
 

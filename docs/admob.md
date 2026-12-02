@@ -5,7 +5,7 @@ O Cadrimil usa o mesmo esquema dos outros apps Mabesi:
 - **App ID** (nativo) vem do `app.config.ts` e é aplicado pelo plugin do AdMob.
 - **Unidade premiada** vem de `EXPO_PUBLIC_ADMOB_REWARDED_ID` em build time.
 - **Exibir anúncio real ou de teste** é decidido em runtime por `realAds`, lido de `https://apps.mabesi.dev/appconfig.json`.
-- Enquanto `realAds` for `false` (ou a configuração ainda estiver carregando), o app usa a **unidade de teste oficial** do Google e o bloco de anúncio fica oculto.
+- Enquanto `realAds` for `false` (ou a configuração ainda estiver carregando), o app usa a **unidade de teste oficial** do Google; o bloco continua visível.
 
 ## Fluxo
 
@@ -18,11 +18,11 @@ App inicia
        └─ falha   → usa o último cache válido; senão mantém realAds = false
 
 HelpScreen
-  ├─ realAds = false → só o botão DOAR; nenhum anúncio é carregado
+  ├─ realAds = false → unidade de teste; bloco visível
   └─ realAds = true
-       ├─ aguarda consentimento UMP (produção)
-       ├─ adUnitId = EXPO_PUBLIC_ADMOB_REWARDED_ID || TestIds.REWARDED
-       └─ mostra o bloco de anúncio (teste ou real conforme a unidade)
+       ├─ unidade real (ou teste se a env faltar)
+       ├─ aguarda consentimento UMP em produção
+       └─ mostra o bloco de anúncio
 ```
 
 ## appconfig.json
@@ -38,7 +38,7 @@ HelpScreen
 ```
 
 - URL padrão: `https://apps.mabesi.dev/appconfig.json` (pode ser trocada por `EXPO_PUBLIC_CONFIG_URL`).
-- `realAds` controla a exibição e a escolha da unidade; `launched`/`updated` são metadados.
+- `realAds` controla a escolha da unidade (teste ou real); `launched`/`updated` são metadados.
 - O objeto pode conter outros apps; o Cadrimil lê apenas `cadrimil`.
 - Alterações valem na próxima abertura do app (não há atualização em tempo real).
 
@@ -68,8 +68,8 @@ const adUnitId =
 
 | `realAds` | `EXPO_PUBLIC_ADMOB_REWARDED_ID` | Unidade | Bloco visível |
 |---|---|---|---|
-| `false` | qualquer | teste (não carregada) | não |
-| carregando | qualquer | teste (não carregada) | não |
+| `false` | qualquer | teste | sim |
+| carregando | qualquer | teste | sim |
 | `true` | definida | real | sim |
 | `true` | ausente/vazia | teste | sim (proteção contra build sem ID) |
 
@@ -94,7 +94,7 @@ eas env:set production --name EXPO_PUBLIC_ADMOB_REWARDED_ID \
 
 ## Consentimento e privacidade
 
-- O UMP (`AdsConsent.gatherConsent`) roda em produção somente quando `realAds` é verdadeiro; com anúncios desativados não há solicitação de consentimento nem carregamento de anúncio.
+- O UMP (`AdsConsent.gatherConsent`) roda em produção apenas quando a unidade **real** está em uso; com anúncio de teste não há solicitação de consentimento.
 - Os anúncios são solicitados com `requestNonPersonalizedAdsOnly: true`.
 - “Opções de privacidade” aparece quando o UMP exige.
 - O rewarded só é marcado como recebido no evento `EARNED_REWARD`; fechar antes não concede recompensa.
@@ -102,7 +102,7 @@ eas env:set production --name EXPO_PUBLIC_ADMOB_REWARDED_ID \
 ## Checklist
 
 - [ ] App ID e unidade reais configurados no EAS (`production`).
-- [ ] `realAds: false` durante testes fechados.
+- [ ] `realAds: false` durante testes fechados (bloco visível com anúncio de teste).
 - [ ] Antes do lançamento, publicar `realAds: true` e reabrir o app para validar um anúncio real.
 - [ ] Conferir o bloco de anúncio oculto com `realAds: false`.
 - [ ] Revisar a política de privacidade/Data Safety se o comportamento mudar.

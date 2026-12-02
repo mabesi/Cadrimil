@@ -9,7 +9,7 @@ name: Ajuda e doação
 - assertVisible: 'Como Usar'
 - assertVisible: '.*Gostou do app\?.*'
 - assertVisible: 'DOAR'
-- assertNotVisible:
+- assertVisible:
     id: help-ad-button
 
 - tapOn: '← Voltar'

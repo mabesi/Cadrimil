@@ -54,27 +54,31 @@ export function HelpScreen() {
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
     const insets = useSafeAreaInsets();
     const [expandedSection, setExpandedSection] = useState<string | null>(null);
-    const [adsAllowed, setAdsAllowed] = useState<boolean | null>(__DEV__ ? true : null);
+    const [consentAllowed, setConsentAllowed] = useState<boolean | null>(null);
     const [privacyOptionsRequired, setPrivacyOptionsRequired] = useState(false);
     const { realAds, loading: configLoading } = useConfig();
 
-    // The remote appconfig.json decides whether ads are shown and whether the
-    // real unit is used. Until it loads (or when realAds is false) the official
-    // Google test unit is used, so a bad config can never serve real ads.
+    // The remote appconfig.json decides between the real and the official test
+    // unit. The block is always visible; until the config loads (or when
+    // realAds is false) the test unit is used, so a bad config never serves ads
+    // from the production unit.
     const publicRewardedUnitId = process.env.EXPO_PUBLIC_ADMOB_REWARDED_ID;
+    const usingRealUnit = realAds && !configLoading && Boolean(publicRewardedUnitId);
     const adUnitId =
-        realAds && !configLoading && publicRewardedUnitId ? publicRewardedUnitId : TestIds.REWARDED;
+        usingRealUnit && publicRewardedUnitId ? publicRewardedUnitId : TestIds.REWARDED;
 
-    const rewarded = useRewardedAd(realAds && adsAllowed ? adUnitId : null, {
+    // Test ads can be requested without UMP; real ads require consent in
+    // production before the request is made.
+    const needsConsent = !__DEV__ && usingRealUnit;
+    const adsAllowed = needsConsent ? consentAllowed : true;
+
+    const rewarded = useRewardedAd(adsAllowed ? adUnitId : null, {
         requestNonPersonalizedAdsOnly: true,
     });
     const { isLoaded, isShowing, isClosed, error, load, show, isEarnedReward } = rewarded;
 
-    // In production, ask for UMP consent before loading any ad. No consent or
-    // ad request happens while the remote config keeps ads disabled.
     React.useEffect(() => {
-        if (__DEV__) return;
-        if (!realAds || configLoading) return;
+        if (!needsConsent) return;
 
         let mounted = true;
 
@@ -82,7 +86,7 @@ export function HelpScreen() {
             .then((consentInfo) => {
                 if (!mounted) return;
 
-                setAdsAllowed(consentInfo.canRequestAds);
+                setConsentAllowed(consentInfo.canRequestAds);
                 setPrivacyOptionsRequired(
                     consentInfo.privacyOptionsRequirementStatus ===
                         AdsConsentPrivacyOptionsRequirementStatus.REQUIRED,
@@ -90,33 +94,33 @@ export function HelpScreen() {
             })
             .catch((consentError) => {
                 console.warn('Unable to gather ads consent:', consentError);
-                if (mounted) setAdsAllowed(false);
+                if (mounted) setConsentAllowed(false);
             });
 
         return () => {
             mounted = false;
         };
-    }, [realAds, configLoading]);
+    }, [needsConsent]);
 
     React.useEffect(() => {
-        if (adsAllowed && realAds) {
+        if (adsAllowed) {
             load();
         }
-    }, [adsAllowed, realAds, load]);
+    }, [adsAllowed, load]);
 
     React.useEffect(() => {
-        if (isEarnedReward && realAds) {
+        if (isEarnedReward) {
             Alert.alert('Obrigado!', 'Obrigado por apoiar o desenvolvimento do Cadrimil!');
         }
-    }, [isEarnedReward, realAds]);
+    }, [isEarnedReward]);
 
     // The rewarded ad is consumed after being shown. Load a new one so the
     // button remains useful the next time the user opens Help.
     React.useEffect(() => {
-        if (isClosed && adsAllowed && realAds) {
+        if (isClosed && adsAllowed) {
             load();
         }
-    }, [isClosed, adsAllowed, realAds, load]);
+    }, [isClosed, adsAllowed, load]);
 
     const handleWatchAd = () => {
         if (!adsAllowed) {
@@ -213,33 +217,31 @@ export function HelpScreen() {
                             <Text style={styles.donationButtonText}>DOAR</Text>
                         </TouchableOpacity>
 
-                        {realAds && (
-                            <TouchableOpacity
-                                style={[
-                                    styles.customDonationButton,
-                                    styles.adButton,
-                                    !adsAllowed && styles.disabledButton,
-                                ]}
-                                onPress={handleWatchAd}
-                                activeOpacity={0.7}
-                                disabled={!adsAllowed}
-                                accessibilityRole="button"
-                                accessibilityState={{ disabled: !adsAllowed }}
-                                testID="help-ad-button"
-                            >
-                                <Text style={styles.adIcon}>📺</Text>
-                                <Text style={styles.adButtonText}>{adButtonLabel}</Text>
-                            </TouchableOpacity>
-                        )}
+                        <TouchableOpacity
+                            style={[
+                                styles.customDonationButton,
+                                styles.adButton,
+                                !adsAllowed && styles.disabledButton,
+                            ]}
+                            onPress={handleWatchAd}
+                            activeOpacity={0.7}
+                            disabled={!adsAllowed}
+                            accessibilityRole="button"
+                            accessibilityState={{ disabled: !adsAllowed }}
+                            testID="help-ad-button"
+                        >
+                            <Text style={styles.adIcon}>📺</Text>
+                            <Text style={styles.adButtonText}>{adButtonLabel}</Text>
+                        </TouchableOpacity>
                     </View>
 
-                    {realAds && error && (
+                    {error && (
                         <Text style={styles.adErrorText} accessibilityLiveRegion="polite">
                             Não foi possível carregar o anúncio.
                         </Text>
                     )}
 
-                    {realAds && privacyOptionsRequired && (
+                    {privacyOptionsRequired && (
                         <TouchableOpacity
                             style={styles.privacyButton}
                             onPress={handlePrivacyOptions}

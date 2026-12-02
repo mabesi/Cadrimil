@@ -92,7 +92,7 @@ Se o crash reporting for adicionado no futuro, revisar esta seção (dados de di
 - [ ] `npx expo run:android --variant release` ou build EAS instalado e aberto em aparelho limpo.
 - [x] `npm run e2e` verde em dispositivo Android.
 - [x] Política de privacidade publicada e URL preenchida.
-- [ ] Manter `realAds: false` durante os testes fechados e publicar `realAds: true` no `appconfig.json` antes do rollout, validando um anúncio real.
+- [ ] Manter `realAds: false` durante os testes fechados (exibe anúncio de teste) e publicar `realAds: true` no `appconfig.json` antes do rollout, validando um anúncio real.
 - [ ] Revisar a política de privacidade e as opções de consentimento de anúncios.
 - [ ] Data Safety respondido conforme a tabela acima.
 - [ ] Declaração de anúncios e classificação de conteúdo revisadas.

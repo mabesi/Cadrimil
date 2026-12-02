@@ -59,7 +59,7 @@ Os IDs do AdMob seguem o mesmo esquema dos outros apps Mabesi. O **App ID nativo
 3. `adConfig.js` local (não versionado);
 4. `adConfig.example.js` versionado, com IDs de teste do Google.
 
-A **unidade premiada** é escolhida em runtime: com `realAds: true` e `EXPO_PUBLIC_ADMOB_REWARDED_ID` definida, usa a unidade real; caso contrário, usa a unidade de teste oficial. Com `realAds: false` o anúncio **não é carregado** (o bloco fica oculto).
+A **unidade premiada** é escolhida em runtime: com `realAds: true` e `EXPO_PUBLIC_ADMOB_REWARDED_ID` definida, usa a unidade real; caso contrário, usa a unidade de teste oficial. O bloco de anúncio é sempre exibido.
 
 | Variável | Uso |
 |---|---|
@@ -77,7 +77,7 @@ O modo de anúncio vem de **`https://apps.mabesi.dev/appconfig.json`**:
 }
 ```
 
-Com `realAds: false` (ou enquanto a configuração carrega), o bloco de anúncio fica **oculto** e nenhum anúncio é carregado. Ao publicar `realAds: true`, a próxima abertura do app mostra o bloco e usa a unidade real. A configuração tem timeout de 5s e cache local; se a rede falhar, mantém o último valor válido ou o padrão `false`.
+Com `realAds: false` (ou enquanto a configuração carrega), o app exibe o bloco usando a **unidade de teste** do Google. Ao publicar `realAds: true`, a próxima abertura do app passa a usar a unidade real. A configuração tem timeout de 5s e cache local; se a rede falhar, mantém o último valor válido ou o padrão `false` (teste).
 
 Para desenvolvimento local, copie o arquivo de exemplo e preencha os IDs reais quando estiverem disponíveis:
 
