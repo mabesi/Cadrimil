@@ -84,8 +84,10 @@ Se o crash reporting for adicionado no futuro, revisar esta seção (dados de di
 
 ## Checklist antes de enviar
 
+> **versionCode:** o aparelho de teste tinha uma instalação anterior com `versionCode 18`. Se esse valor já foi enviado ao Play, o próximo envio precisa de `versionCode >= 19`. Confirme o maior valor já publicado em Play Console → App bundle explorer antes do build.
+
 - [ ] IDs reais do AdMob configurados no ambiente `production` do EAS.
-- [ ] `version` e `android.versionCode` atualizados.
+- [ ] `version` em `package.json` e `android.versionCode` atualizados, com `versionCode` maior que o último enviado.
 - [ ] `npx expo run:android --variant release` ou build EAS instalado e aberto em aparelho limpo.
 - [ ] `npm run e2e` verde em emulador Android.
 - [ ] Política de privacidade publicada e URL preenchida.

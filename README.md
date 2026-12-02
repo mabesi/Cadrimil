@@ -150,7 +150,7 @@ eas build --platform android --profile production
 ### Checklist de release
 
 - [ ] Configurar os IDs reais do AdMob no ambiente `production` do EAS.
-- [ ] Atualizar `version` em `package.json` (o `app.config.ts` lê dessa fonte) e `android.versionCode`.
+- [ ] Atualizar `version` em `package.json` (o `app.config.ts` lê dessa fonte) e `android.versionCode`, sempre maior que o último enviado ao Play.
 - [ ] Incrementar `android.versionCode` em `app.config.ts` quando necessário.
 - [ ] Revisar a política de privacidade e as opções de consentimento de anúncios.
 - [ ] Validar cálculo, edição, exportação/importação `.cmil` e geração de PDF.
