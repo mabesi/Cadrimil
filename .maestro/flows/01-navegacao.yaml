@@ -1,0 +1,37 @@
+appId: com.mabesi.cadrimil
+name: Navegação principal
+---
+- launchApp:
+    clearState: true
+
+# Abas visíveis
+- assertVisible:
+    id: tab-calculo
+- assertVisible:
+    id: tab-missoes
+- assertVisible:
+    id: tab-tabelas
+- assertVisible:
+    id: tab-decretos
+
+# Missões vazias após limpar o estado
+- tapOn:
+    id: tab-missoes
+- assertVisible: '.*Nenhuma missão salva ainda.*'
+
+# Tabelas de valores
+- tapOn:
+    id: tab-tabelas
+- assertVisible: 'Valores de Diárias'
+- assertVisible: 'Grupos de Militares'
+
+# Decretos
+- tapOn:
+    id: tab-decretos
+- assertVisible: 'Referências Legais'
+- assertVisible: 'Decreto nº 12.324'
+
+# Volta para a calculadora
+- tapOn:
+    id: tab-calculo
+- assertVisible: 'Dados da Missão'

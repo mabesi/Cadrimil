@@ -11,6 +11,7 @@ interface CustomButtonProps {
     disabled?: boolean;
     style?: ViewStyle;
     accessibilityLabel?: string;
+    testID?: string;
 }
 
 export function CustomButton({
@@ -21,6 +22,7 @@ export function CustomButton({
     disabled = false,
     style,
     accessibilityLabel,
+    testID,
 }: CustomButtonProps) {
     const buttonStyle = [styles.button, styles[variant], disabled && styles.disabled, style];
 
@@ -35,6 +37,7 @@ export function CustomButton({
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel ?? title}
             accessibilityState={{ disabled }}
+            testID={testID}
         >
             {subtitle ? (
                 <View style={styles.textContainer}>

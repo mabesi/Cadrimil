@@ -164,6 +164,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         ],
     },
     plugins: [
+        './plugins/withRoomProguardRules',
         [
             'expo-splash-screen',
             {

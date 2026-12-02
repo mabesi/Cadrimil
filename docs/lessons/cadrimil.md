@@ -15,6 +15,7 @@
 | Fonte de dados | JSON remoto (`api.json`) + AdMob via `ADMOB_*` / `adConfig.js` / `adConfig.example.js` |
 | Monetização | Link de doação externo + anúncio premiado (AdMob) com UMP |
 | Distribuição | EAS Build (development, preview, production) |
+| Lançamento inicial | Android (iOS fica para depois) |
 | Testes e CI | Vitest + GitHub Actions |
 | Última revisão | 02/12/2026 |
 | Período analisado | Nov/2025 a Nov/2026 |
@@ -69,6 +70,7 @@ Cada lição recebe uma classificação:
 | L-030 | Anúncios por ambiente com guarda de release | `BASE` | Adotado |
 | L-031 | Testes unitários puros e CI mínimo | `BASE` | Adotado |
 | L-032 | Dependências implícitas e lockfile | `ANTI` | Adotado |
+| L-033 | Build release minificado e regras de keep | `BASE` | Adotado |
 
 ---
 
@@ -90,14 +92,14 @@ Cada lição recebe uma classificação:
 
 ### O que precisa amadurecer
 
-- **Sem testes de UI/E2E**: lint e format check foram adotados (ESLint + Prettier), assim como testes de storage, importação, API e PDF; ainda faltam testes de UI e E2E.
+- **Testes E2E Android com Maestro**: fluxos em `.maestro/flows` cobrem navegação, cálculo com AED, limpeza, salvar e excluir missão; falta cobertura de componentes de UI isolados.
 - **Atualização offline ainda básica**: há fallback, timeout, retry e cache monotônico, mas falta sincronização em background e teste automatizado do fluxo.
 - **Versionamento de schema em evolução**: o JSON remoto é validado com `schemaVersion` exato; o storage local usa envelope v2 com migração do formato legado; o `.cmil` usa envelope v1 com leitura retrocompatível.
 - **Strings em português hardcoded**: não há i18n.
 - **Sem observabilidade**: não há crash reporting, analytics ou logs estruturados.
 - **Dívidas de tipagem restantes**: casts de normalização de dados legados e uso de `expo-file-system/legacy`.
 - **Privacidade incompleta**: UMP implementado e política revisada, mas faltam Data Safety/Nutrition Label e revisão jurídica formal.
-- **iOS parcialmente validado**: UTI e `CFBundleDocumentTypes` para `.cmil` já são declarados em `app.config.ts`; falta validar em dispositivo iOS a abertura de arquivo compartilhado e o date picker.
+- **iOS fora do escopo do lançamento inicial**: o lançamento será somente Android; UTI e `CFBundleDocumentTypes` para `.cmil` já estão em `app.config.ts`, mas validação em dispositivo iOS e ajustes de date picker ficam para depois do lançamento.
 
 ---
 
@@ -251,6 +253,12 @@ Cada lição recebe uma classificação:
   - **Prevenção**: validar build/export após remover dependências; manter dependências implícitas documentadas.
   - **Tag**: `ANTI`.
 
+- **Release minificado crashava na inicialização** (corrigido em Dez/2026).
+  - **Sintoma**: `Failed to create an instance of androidx.work.impl.WorkDatabase` ao abrir o APK release; o build debug funcionava.
+  - **Causa**: o Google Mobile Ads traz WorkManager 2.7.0/Room 2.2.5; as regras antigas do Room mantêm a classe `WorkDatabase` mas o R8 removia todos os membros do `WorkDatabase_Impl` gerado, que é instanciado por reflexão.
+  - **Prevenção**: regra `-keep class * extends androidx.room.RoomDatabase { *; }`, aplicada por `plugins/withRoomProguardRules.js` para sobreviver ao `prebuild`/EAS, e validação do build release em emulador/dispositivo antes de publicar.
+  - **Tag**: `ANTI`.
+
 - **Versão do app duplicada em `package.json`, `app.config.ts` e README**.
   - **Impacto**: divergência de versão.
   - **Prevenção**: fonte única (ex.: `app.config.ts` lê `package.json`) e script de verificação.
@@ -307,7 +315,7 @@ Cada lição recebe uma classificação:
 
 - **Ausência de ESLint/Prettier; corrigido** (nov/2026, reforçado em dez/2026).
   - **Impacto**: erros só aparecem em runtime ou em revisão manual.
-  - **Prevenção**: pipeline mínima (`typecheck`, `lint`, `format:check`, `test`, `build`) e branch protection. Hoje há ESLint (`eslint-config-expo`), Prettier, typecheck, Vitest (unitários e integração de storage/importação/API/PDF) e CI; faltam testes de UI/E2E.
+  - **Prevenção**: pipeline mínima (`typecheck`, `lint`, `format:check`, `test`, `build`) e branch protection. Hoje há ESLint (`eslint-config-expo`), Prettier, typecheck, Vitest (unitários e integração de storage/importação/API/PDF), Maestro (E2E Android) e CI; faltam testes de componentes de UI.
   - **Tag**: `BASE`.
 
 - **Uso de `any`, `as never` e `@ts-ignore`** (corrigido).
@@ -762,7 +770,7 @@ PDF
 - Error boundary global.
 - Camada de i18n.
 - Camada de observabilidade.
-- Testes de UI/E2E.
+- Testes de componentes de UI.
 
 ---
 
@@ -789,14 +797,15 @@ PDF
 - `npx tsc --noEmit` / `npm run typecheck` — verificação estática.
 - `npm run lint` / `npm run lint:fix` — ESLint com `eslint-config-expo` e `eslint-config-prettier`.
 - `npm run format:check` / `npm run format` — Prettier.
+- `npm run e2e` — fluxos Maestro em dispositivo/emulador **Android** (iOS pós-lançamento).
 - `npx expo-doctor` e `npx expo install --check` — dependências.
 - `npm audit` — vulnerabilidades.
 - `npm test` — testes unitários com Vitest.
 - CI no GitHub Actions: `npm ci`, lint, format check, typecheck, testes e `expo-doctor`.
 - Teste manual no emulador/dispositivo.
-- Sem testes de UI ou E2E.
+- Sem testes de componentes de UI; E2E Android coberto com Maestro.
 
-**Cobertura atual**: 62 testes em 8 arquivos, cobrindo cálculo de diárias, AED, valores históricos, validação do contrato, agrupamento por ano, formatação monetária, storage versionado (migração, corrupção e CRUD), importação/exportação `.cmil`, API (timeout, retry e contrato) e geração/exportação de PDF. Ainda não há testes de UI/E2E.
+**Cobertura atual**: 62 testes unitários/integração em 8 arquivos (cálculos, AED, valores históricos, contrato, agrupamento, formatação, storage versionado, importação/exportação `.cmil`, API e PDF) e 3 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão). Ainda não há testes de componentes de UI isolados.
 
 ### Pipeline recomendada
 
@@ -876,6 +885,7 @@ PDF
 - [ ] perfis EAS
 - [ ] assets completos (`icon`, `adaptive-icon`, `splash`)
 - [ ] CI com typecheck/lint/test/build/audit
+- [ ] build release minificado validado em emulador/dispositivo
 - [ ] observabilidade (crash/analytics)
 - [ ] runbook de release e rollback
 
@@ -988,6 +998,7 @@ npm run typecheck
 npm run lint
 npm run format:check
 npm test
+npm run e2e
 npx expo install --check
 npx expo-doctor
 npm audit
@@ -1029,7 +1040,7 @@ src/
 
 ## 12. Próximos passos sugeridos
 
-1. Fechar dívidas do Cadrimil: testes de UI/E2E, validação iOS de `.cmil`/date picker, Data Safety/Nutrition Label e observabilidade.
+1. Fechar dívidas do Cadrimil: testes de componentes de UI, Data Safety/Nutrition Label e observabilidade. Validação iOS fica para depois do lançamento Android.
 2. Consolidar este documento com os equivalentes de outros projetos.
 3. Marcar cada lição como `BASE`, `ADAPT` ou `SPEC`.
 4. Definir o conjunto mínimo `BASE` (regras, estrutura, comandos, CI, privacidade).

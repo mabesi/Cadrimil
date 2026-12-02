@@ -1,0 +1,41 @@
+appId: com.mabesi.cadrimil
+name: Cálculo de período e AED
+---
+- launchApp:
+    clearState: true
+
+- runFlow: ../subflows/periodo-basico.yaml
+
+# Período aparece no resumo
+- scrollUntilVisible:
+    element:
+      text: 'Comandantes \(2\)'
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: 'Custo: R\$ .*'
+
+# AED incluído atualiza o detalhamento
+- scrollUntilVisible:
+    element:
+      id: incluir-aed-checkbox
+    direction: DOWN
+- tapOn:
+    id: incluir-aed-checkbox
+- assertVisible:
+    text: 'Valor do AED: R\$ .* / militar'
+- assertVisible: 'VALOR TOTAL CALCULADO'
+
+# Limpar o cálculo pede confirmação e zera o resumo
+- scrollUntilVisible:
+    element:
+      id: reset-calculator-button
+    direction: DOWN
+- tapOn:
+    id: reset-calculator-button
+- tapOn: 'Limpar'
+- scrollUntilVisible:
+    element: 'Nenhum período adicionado.'
+    direction: DOWN
+    timeout: 20000
+- assertVisible: 'Nenhum período adicionado.'

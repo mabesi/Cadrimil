@@ -1,0 +1,24 @@
+appId: com.mabesi.cadrimil
+name: Preenche e adiciona um período
+---
+- tapOn:
+    id: localidade-select
+- tapOn: 'BR, MN, RJ e SP'
+
+- tapOn:
+    id: grupo-select
+- tapOn: 'A - Comandantes'
+
+- tapOn:
+    id: qtd-input
+- inputText: '2'
+- hideKeyboard
+
+- scrollUntilVisible:
+    element:
+      id: add-period-button
+    direction: DOWN
+    timeout: 20000
+
+- tapOn:
+    id: add-period-button

@@ -30,6 +30,7 @@ export function Header() {
                     onPress={() => navigation.navigate('Ajuda')}
                     accessibilityRole="button"
                     accessibilityLabel="Abrir ajuda"
+                    testID="help-button"
                 >
                     <Text style={styles.helpIcon}>?</Text>
                 </TouchableOpacity>

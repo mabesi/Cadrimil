@@ -1,0 +1,40 @@
+appId: com.mabesi.cadrimil
+name: Salvar e excluir missão
+---
+- launchApp:
+    clearState: true
+
+- tapOn:
+    id: mission-name-input
+- inputText: 'Missao E2E'
+- hideKeyboard
+
+- runFlow: ../subflows/periodo-basico.yaml
+
+- scrollUntilVisible:
+    element:
+      id: save-mission-button
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: save-mission-button
+
+- assertVisible: 'Sucesso'
+- tapOn: 'OK'
+
+# A missão salva aparece na aba Missões
+- tapOn:
+    id: tab-missoes
+- assertVisible: 'Todas as Missões \(1\)'
+- tapOn: '1 missão'
+- assertVisible: 'Missao E2E'
+- assertVisible: 'Períodos:'
+- assertVisible:
+    text: 'R\$ .*'
+
+# Excluir remove a missão do histórico
+- tapOn: 'Excluir missão'
+- assertVisible: 'Confirmar Exclusão'
+- tapOn: 'Excluir'
+- tapOn: 'OK'
+- assertVisible: '.*Nenhuma missão salva ainda.*'

@@ -298,6 +298,7 @@ export function CalculatorScreen() {
                             value={nomeMissao}
                             onChangeText={setNomeMissao}
                             placeholder="Ex. Operação Brasil"
+                            testID="mission-name-input"
                         />
                     </View>
                     <TouchableOpacity
@@ -305,6 +306,7 @@ export function CalculatorScreen() {
                         onPress={handleImportMission}
                         accessibilityRole="button"
                         accessibilityLabel="Importar missão"
+                        testID="import-mission-button"
                     >
                         <Text style={styles.importButtonText}>📥</Text>
                     </TouchableOpacity>
@@ -320,6 +322,7 @@ export function CalculatorScreen() {
                         onValueChange={setLocalidade}
                         items={localidadeOptions}
                         placeholder="Selecione a localidade"
+                        testID="localidade-select"
                     />
 
                     <View style={styles.row}>
@@ -330,6 +333,7 @@ export function CalculatorScreen() {
                                 onValueChange={handleGrupoChange}
                                 items={grupoOptions}
                                 placeholder="Selecione o grupo"
+                                testID="grupo-select"
                             />
                         </View>
                         <View style={styles.qtdField}>
@@ -340,6 +344,7 @@ export function CalculatorScreen() {
                                 keyboardType="numeric"
                                 style={{ textAlign: 'center' }}
                                 accessibilityLabel="Quantidade de militares"
+                                testID="qtd-input"
                             />
                         </View>
                     </View>
@@ -422,11 +427,13 @@ export function CalculatorScreen() {
                             label="Contar último dia como diária inteira (1.0)"
                             value={contarInteiro}
                             onValueChange={setContarInteiro}
+                            testID="contar-ultimo-dia-checkbox"
                         />
                         <CustomCheckbox
                             label="Registrar em Minhas Missões"
                             value={registrarEmMinhasMissoes}
                             onValueChange={handleToggleMyMissions}
+                            testID="registrar-minhas-missoes-checkbox"
                         />
                         {registrarEmMinhasMissoes && grupo && (
                             <Text style={styles.myGroupText}>
@@ -449,6 +456,7 @@ export function CalculatorScreen() {
                             onPress={handleAddPeriod}
                             variant="primary"
                             style={{ flex: 1 }}
+                            testID="add-period-button"
                         />
                     </View>
                 </View>
@@ -477,6 +485,7 @@ export function CalculatorScreen() {
                         label="Incluir Adicional de Embarque e Desembarque"
                         value={incluirAED}
                         onValueChange={setIncluirAED}
+                        testID="incluir-aed-checkbox"
                     />
                     <Text style={styles.aedText}>
                         Valor do AED: R$ {formatCurrency(aedValue)} / militar
@@ -498,12 +507,14 @@ export function CalculatorScreen() {
                         onPress={handleSaveMission}
                         variant="success"
                         style={styles.actionButton}
+                        testID="save-mission-button"
                     />
                     <CustomButton
                         title="Relatório PDF"
                         onPress={handleGeneratePDF}
                         variant="success"
                         style={styles.actionButton}
+                        testID="pdf-report-button"
                     />
                 </View>
 
@@ -512,6 +523,7 @@ export function CalculatorScreen() {
                     onPress={handleResetCalculator}
                     variant="danger"
                     style={styles.resetButton}
+                    testID="reset-calculator-button"
                 />
             </View>
         </ScrollView>

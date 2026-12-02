@@ -7,9 +7,10 @@ interface CustomCheckboxProps {
     label: string;
     value: boolean;
     onValueChange: (value: boolean) => void;
+    testID?: string;
 }
 
-export function CustomCheckbox({ label, value, onValueChange }: CustomCheckboxProps) {
+export function CustomCheckbox({ label, value, onValueChange, testID }: CustomCheckboxProps) {
     return (
         <TouchableOpacity
             style={styles.container}
@@ -18,6 +19,7 @@ export function CustomCheckbox({ label, value, onValueChange }: CustomCheckboxPr
             accessibilityRole="checkbox"
             accessibilityLabel={label}
             accessibilityState={{ checked: value }}
+            testID={testID}
         >
             <View style={[styles.checkbox, value && styles.checkboxChecked]}>
                 {value && <Text style={styles.checkmark}>✓</Text>}

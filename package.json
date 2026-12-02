@@ -12,6 +12,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "e2e": "maestro test .maestro/flows",
+    "e2e:studio": "maestro studio",
     "test": "vitest run",
     "test:watch": "vitest"
   },

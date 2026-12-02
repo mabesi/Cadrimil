@@ -15,6 +15,7 @@ interface CustomSelectProps {
     onValueChange: (value: string) => void;
     items: SelectOption[];
     placeholder?: string;
+    testID?: string;
 }
 
 export function CustomSelect({
@@ -23,6 +24,7 @@ export function CustomSelect({
     onValueChange,
     items,
     placeholder = 'Selecione...',
+    testID,
 }: CustomSelectProps) {
     const selectedItem = items.find((item) => item.value === value);
     const displayText = selectedItem ? selectedItem.label : placeholder;
@@ -40,6 +42,7 @@ export function CustomSelect({
                     useNativeAndroidPickerStyle={false}
                     textInputProps={{
                         accessibilityLabel: `${label}: ${displayText}`,
+                        testID,
                     }}
                 />
                 {value && (

@@ -29,6 +29,7 @@
 - **Google Mobile Ads / AdMob** (^16.5.0) - Anúncios
 - **date-fns** (^4.1.0) - Manipulação de datas
 - **Vitest** (^5.1.1) - Testes unitários
+- **Maestro** - Testes E2E Android
 - **Expo Dev Client** (~58.0.21) - Development builds
 - **Expo Print** (~58.0.9) e **Expo Sharing** (~58.0.23) - Geração e compartilhamento de PDF
 - **Expo Document Picker** (~58.0.5) e **Expo File System** (~58.0.14) - Importação e exportação de arquivos
@@ -138,7 +139,8 @@ eas build --platform android --profile preview
 ### Build de Produção
 ```bash
 eas build --platform android --profile production
-eas build --platform ios --profile production
+# iOS fica para uma fase posterior ao lançamento Android:
+# eas build --platform ios --profile production
 ```
 
 > O projeto já está vinculado a um projeto EAS em `app.config.ts`. Execute `eas login` antes dos builds na nuvem.
@@ -150,6 +152,7 @@ eas build --platform ios --profile production
 - [ ] Incrementar `android.versionCode` em `app.config.ts` quando necessário.
 - [ ] Revisar a política de privacidade e as opções de consentimento de anúncios.
 - [ ] Validar cálculo, edição, exportação/importação `.cmil` e geração de PDF.
+- [ ] Rodar `npm run e2e` em emulador Android com o APK release.
 - [ ] Gerar o build de produção e instalar em um dispositivo limpo.
 
 ## 🗂️ Estrutura do App
@@ -188,6 +191,17 @@ npm test           # Vitest
 Use `npm run lint:fix` e `npm run format` para corrigir automaticamente. As regras do Prettier ficam em `.prettierrc.json` (4 espaços no código, aspas simples, largura 100) e o ESLint em `eslint.config.js` desliga apenas as regras que não se aplicam ao React Native, mantendo `eslint-config-prettier` para evitar conflitos.
 
 O workflow `.github/workflows/ci.yml` executa `npm ci`, lint, format check, typecheck, testes e `expo-doctor` em pushes para `master` e pull requests.
+
+### Testes E2E (Android)
+
+Os fluxos de ponta a ponta usam Maestro e rodam em dispositivo/emulador Android:
+
+```bash
+npx expo run:android --variant release --no-bundler  # instala o app com bundle embutido
+npm run e2e                                          # executa .maestro/flows
+```
+
+Pré-requisitos, cobertura, testIDs e diagnóstico estão em [`docs/e2e.md`](./docs/e2e.md). O lançamento inicial é **somente Android**; iOS fica para uma fase posterior.
 
 ## 📄 Licença
 

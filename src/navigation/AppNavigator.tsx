@@ -62,6 +62,7 @@ function TabNavigator() {
                 options={{
                     tabBarLabel: 'Cálculo',
                     tabBarAccessibilityLabel: 'Aba de cálculo de diárias',
+                    tabBarButtonTestID: 'tab-calculo',
                     tabBarIcon: ({ color, size }) => (
                         <TabIcon name="calculator" color={color} size={size} />
                     ),
@@ -73,6 +74,7 @@ function TabNavigator() {
                 options={{
                     tabBarLabel: 'Missões',
                     tabBarAccessibilityLabel: 'Aba de missões salvas',
+                    tabBarButtonTestID: 'tab-missoes',
                     tabBarIcon: ({ color, size }) => (
                         <TabIcon name="folder" color={color} size={size} />
                     ),
@@ -84,6 +86,7 @@ function TabNavigator() {
                 options={{
                     tabBarLabel: 'Tabelas',
                     tabBarAccessibilityLabel: 'Aba de tabelas de valores',
+                    tabBarButtonTestID: 'tab-tabelas',
                     tabBarIcon: ({ color, size }) => (
                         <TabIcon name="table" color={color} size={size} />
                     ),
@@ -95,6 +98,7 @@ function TabNavigator() {
                 options={{
                     tabBarLabel: 'Decretos',
                     tabBarAccessibilityLabel: 'Aba de decretos e legislação',
+                    tabBarButtonTestID: 'tab-decretos',
                     tabBarIcon: ({ color, size }) => (
                         <TabIcon name="book" color={color} size={size} />
                     ),
