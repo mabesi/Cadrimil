@@ -223,7 +223,7 @@ O uso desta ferramenta, para qualquer finalidade, ocorre por sua conta e risco, 
 
 ## 🤝 Contribuição
 
-Contribuições, issues e solicitações de funcionalidades são bem-vindas!
+Contribuições, issues e solicitações de funcionalidades são bem-vindas! Leia o [`CONTRIBUTING.md`](./CONTRIBUTING.md) antes de abrir um PR.
 
 ## ⭐ Apoie o projeto
 

@@ -805,7 +805,7 @@ PDF
 - Teste manual no emulador/dispositivo.
 - Sem testes de componentes de UI; E2E Android coberto com Maestro.
 
-**Cobertura atual**: 62 testes unitários/integração em 8 arquivos (cálculos, AED, valores históricos, contrato, agrupamento, formatação, storage versionado, importação/exportação `.cmil`, API e PDF) e 3 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão). Ainda não há testes de componentes de UI isolados.
+**Cobertura atual**: 67 testes unitários/integração em 8 arquivos (cálculos, AED, valores históricos, contrato, agrupamento, formatação, storage versionado, importação/exportação `.cmil`, API e PDF) e 3 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão). Ainda não há testes de componentes de UI isolados.
 
 ### Pipeline recomendada
 
@@ -847,12 +847,12 @@ PDF
 ## 8. Checklist para um novo app
 
 ### Repositório
-- [ ] README com propósito, stack, comandos e requisitos reais
-- [ ] LICENSE
+- [x] README com propósito, stack, comandos e requisitos reais
+- [x] LICENSE
 - [ ] `.gitignore` e `.easignore` revisados
-- [ ] `.env.example` / `adConfig.example.js`
-- [ ] `CONTRIBUTING.md`
-- [ ] template de PR e issue
+- [x] `.env.example` / `adConfig.example.js`
+- [x] `CONTRIBUTING.md`
+- [x] template de PR e issue
 
 ### Código
 - [ ] TypeScript strict
@@ -890,8 +890,8 @@ PDF
 - [ ] runbook de release e rollback
 
 ### Agentes de IA
-- [ ] `AGENTS.md` curto e estável
-- [ ] comandos de verificação
+- [x] `AGENTS.md` curto e estável
+- [x] comandos de verificação
 - [ ] 1 subagente revisor
 - [ ] skills para tarefas repetitivas
 - [ ] MCP apenas com necessidade real
