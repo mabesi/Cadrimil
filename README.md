@@ -21,7 +21,7 @@
 ## 🛠️ Tecnologias
 
 - **React Native** (0.88.1) - Framework mobile
-- **Expo SDK** (~58.0.26) - Plataforma de desenvolvimento
+- **Expo SDK** (~58.1.1) - Plataforma de desenvolvimento
 - **React** (19.3.0)
 - **TypeScript** (~6.0.3) - Desenvolvimento tipado
 - **React Navigation** (7.x) - Navegação (Stack e Bottom Tabs)
@@ -30,9 +30,9 @@
 - **date-fns** (^4.1.0) - Manipulação de datas
 - **Vitest** (^5.1.1) - Testes unitários
 - **Maestro** - Testes E2E Android
-- **Expo Dev Client** (~58.0.21) - Development builds
-- **Expo Print** (~58.0.9) e **Expo Sharing** (~58.0.23) - Geração e compartilhamento de PDF
-- **Expo Document Picker** (~58.0.5) e **Expo File System** (~58.0.14) - Importação e exportação de arquivos
+- **Expo Dev Client** (~58.0.22) - Development builds
+- **Expo Print** (~58.0.9) e **Expo Sharing** (~58.0.24) - Geração e compartilhamento de PDF
+- **Expo Document Picker** (~58.0.5) e **Expo File System** (~58.0.16) - Importação e exportação de arquivos
 - **Expo Linear Gradient** (~58.0.4) - Estilização visual
 
 > `prop-types` é mantido como dependência direta porque `react-native-picker-select` o importa em runtime, embora não o declare no próprio `package.json`. Pelo mesmo motivo, `@react-native-picker/picker` permanece como peer dependency do picker.
