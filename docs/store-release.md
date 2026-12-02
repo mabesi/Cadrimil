@@ -8,7 +8,7 @@ Checklist e respostas de referência para o Google Play. O lançamento inicial �
 |---|---|
 | App | Cadrimil |
 | Package | `com.mabesi.cadrimil` |
-| Versão atual | `1.0.2` (versionCode gerenciado pelo EAS) |
+| Versão atual | `1.0.2` (versionCode remoto: 2 → próximo build 3) |
 | Categoria sugerida | Ferramentas (Tools) |
 | Público | Adultos (militares e usuários do cálculo de diárias) |
 | Anúncios | Sim (AdMob, premiado opt-in) |
@@ -85,10 +85,10 @@ Se o crash reporting for adicionado no futuro, revisar esta seção (dados de di
 
 ## Checklist antes de enviar
 
-> **versionCode:** o EAS gerencia o valor no modo `remote` com `autoIncrement` no perfil `production`. Antes do primeiro build, rode `eas build:version:set -p android` e informe um valor maior que o último enviado ao Play. O aparelho de teste tinha uma instalação antiga com `versionCode 18`; se ela veio do Play, use pelo menos `19`.
+> **versionCode:** o EAS gerencia o valor no modo `remote` com `autoIncrement` no perfil `production`. O valor local `2` (igual ao último publicado) inicializa o remoto; o próximo build de produção será `3`. Não é necessário rodar `eas build:version:set` neste momento. Se o valor remoto já existir com outro número, use `eas build:version:set -p android` para alinhar.
 
-- [ ] IDs reais do AdMob configurados no ambiente `production` do EAS e visíveis em `eas env:list --environment production`.
-- [ ] `version` em `package.json` em `1.0.2` e `versionCode` remoto inicializado (`eas build:version:set -p android`).
+- [x] IDs reais do AdMob para Android em `adConfig.js`, incluído no archive do EAS. Variáveis `ADMOB_*` no EAS não estão configuradas; builds disparados pelo GitHub (sem o arquivo) precisam delas ou falharão na guarda de produção.
+- [x] `version` em `package.json` em `1.0.2`; `versionCode` remoto inicializado pelo valor local 2 (`autoIncrement` gera 3).
 - [ ] `npx expo run:android --variant release` ou build EAS instalado e aberto em aparelho limpo.
 - [x] `npm run e2e` verde em dispositivo Android.
 - [x] Política de privacidade publicada e URL preenchida.

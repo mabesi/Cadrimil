@@ -73,6 +73,10 @@ cp .env.example .env
 
 O `.env` não é versionado. Outra opção é copiar `adConfig.example.js` para `adConfig.js` e editar os valores.
 
+> **Como o `adConfig.js` chega ao EAS:** ele é ignorado pelo Git, mas **não** pelo `.easignore`, então é incluído no archive enviado pelo `eas build`/`eas build:inspect` (verificado). Builds disparados diretamente pelo GitHub não têm arquivos não versionados: nesse caso, use `ADMOB_*` no EAS. As variáveis de ambiente sempre têm precedência sobre o arquivo.
+>
+> No Android, `adConfig.js` tem App ID e bloco premiado reais. O `iosAppId` atual é o ID de teste do Google e o iOS está fora do escopo do lançamento inicial. Mantenha **uma única chave por ID**: chaves duplicadas (test + real) fazem a última vencer e quebram o lint.
+
 ### Variáveis no EAS
 
 Cadastre as quatro variáveis no ambiente `production` (e, se desejar, em `preview`/`development`) usando o EAS CLI:
@@ -151,9 +155,9 @@ eas build --platform android --profile production
 
 ### Checklist de release
 
-- [ ] Configurar os IDs reais do AdMob no ambiente `production` do EAS e confirmar com `eas env:list --environment production`.
+- [x] Configurar os IDs reais do AdMob para Android em `adConfig.js`; o arquivo entra no archive do EAS (verificado com `eas build:inspect`) e o fallback por `ADMOB_*` continua tendo precedência.
 - [x] Manter `version` em `package.json` como fonte única (`1.0.2`).
-- [ ] Inicializar o `versionCode` remoto do EAS com `eas build:version:set -p android` (valor ≥ último enviado ao Play); a partir daí o `production` usa `autoIncrement`.
+- [x] `versionCode`: o valor local `2` inicializa o modo remoto; com `autoIncrement`, o próximo build de produção será `3`.
 - [x] Publicar a política de privacidade em `https://apps.mabesi.dev/cadrimil/privacy_policy.html`.
 - [ ] Revisar a política de privacidade e as opções de consentimento de anúncios.
 - [ ] Validar cálculo, edição, exportação/importação `.cmil` e geração de PDF.

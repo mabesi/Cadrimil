@@ -238,9 +238,14 @@ Cada lição recebe uma classificação:
   - **Prevenção**: `app.config.ts` usa `ADMOB_*` → `adConfig.js` → `adConfig.example.js`; clone funciona com IDs de exemplo e produção falha com mensagem clara.
   - **Tag**: `BASE`.
 
+- **`adConfig.js` com chaves duplicadas (teste + real)** (corrigido em Dez/2026).
+  - **Impacto**: `androidAppId` e `adUnitId` apareciam duas vezes; a última vencia por acaso e o ESLint acusava `no-dupe-keys`.
+  - **Prevenção**: manter uma única chave por ID, com o valor de teste apenas em comentário; builds Android usam IDs reais e o iOS continua com ID de teste até entrar no escopo.
+  - **Tag**: `ANTI`.
+
 - **`.gitignore` e `.easignore` com regras diferentes**.
-  - **Impacto**: `adConfig.js` não vai para o Git, mas vai para o build EAS; isso pode ser intencional, mas precisa estar documentado.
-  - **Prevenção**: revisar os dois arquivos juntos e documentar o que é local, o que vai para o build e o que é segredo.
+  - **Impacto**: `adConfig.js` não vai para o Git, mas vai para o build EAS; é intencional, mas builds a partir do GitHub não têm o arquivo.
+  - **Prevenção**: revisar os dois arquivos juntos; documentar que `adConfig.js` entra no archive do EAS CLI (verificado com `eas build:inspect`) e que `ADMOB_*` é a alternativa para builds via Git/CI.
   - **Tag**: `BASE`.
 
 - **Pasta `android/` gerada localmente e ignorada**.
@@ -266,7 +271,7 @@ Cada lição recebe uma classificação:
 
 - **Versão do app duplicada em `package.json`, `app.config.ts` e README** (corrigido em Dez/2026).
   - **Impacto**: divergência de versão.
-  - **Prevenção**: `app.config.ts` lê `version` de `package.json`; o README não fixa versão. O `versionCode` é gerenciado pelo EAS (`appVersionSource: remote` + `autoIncrement` no perfil `production`), inicializado com `eas build:version:set -p android`.
+  - **Prevenção**: `app.config.ts` lê `version` de `package.json`; o README não fixa versão. O `versionCode` é gerenciado pelo EAS (`appVersionSource: remote` + `autoIncrement` no perfil `production`), inicializado pelo valor local `2` (último publicado); o próximo build será `3`.
   - **Tag**: `BASE`.
 
 ### 3.4 UX, plataforma e layout
