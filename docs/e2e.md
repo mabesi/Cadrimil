@@ -68,7 +68,7 @@ Textos visíveis (por exemplo `'Valores de Diárias'`) também podem ser usados,
 
 ## Escopo atual
 
-- **Coberto:** navegação, cálculo de período, AED, limpeza do formulário, salvar e excluir missão.
+- **Coberto:** navegação, cálculo de período, AED, limpeza do formulário, salvar/excluir missão e a visão de Minhas Missões.
 - **Fora do escopo automatizado:** importação/exportação de arquivo (share sheet e seletor de documentos do sistema), geração de PDF (share sheet) e consentimento de anúncios (UMP). Esses fluxos continuam manuais até existir uma estratégia estável de mock/stub no dispositivo.
 
 ## CI
