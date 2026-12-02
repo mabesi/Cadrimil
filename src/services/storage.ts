@@ -7,11 +7,32 @@ import { serializeMissionDates } from '../utils/missionSerialization';
 
 const MISSIONS_KEY = 'cadrimil_missions';
 
+export const MISSIONS_STORAGE_KEY = MISSIONS_KEY;
+
+/**
+ * Version of the locally stored missions payload.
+ * v1: bare array of serialized missions (legacy, unversioned).
+ * v2: envelope with schemaVersion, updatedAt and missions.
+ */
+export const MISSIONS_SCHEMA_VERSION = 2;
+
+export interface StoredMissionsEnvelope {
+    schemaVersion: number;
+    updatedAt: string;
+    missions: unknown[];
+}
+
 type UnknownRecord = Record<string, unknown>;
 
 export interface LoadedMissions {
     missions: Mission[];
     corrupted: boolean;
+}
+
+interface ParsedMissions {
+    missions: Mission[];
+    corrupted: boolean;
+    needsRewrite: boolean;
 }
 
 function isRecord(value: unknown): value is UnknownRecord {
@@ -99,18 +120,56 @@ function normalizeMission(value: UnknownRecord): Mission {
     } as unknown as Mission;
 }
 
-async function readMissions(): Promise<LoadedMissions> {
+function parseStoredPayload(parsed: unknown): {
+    missions: unknown[];
+    needsRewrite: boolean;
+    corrupted: boolean;
+} {
+    // v1 payloads were a bare array of missions.
+    if (Array.isArray(parsed)) {
+        return { missions: parsed, needsRewrite: true, corrupted: false };
+    }
+
+    if (!isRecord(parsed)) {
+        return { missions: [], needsRewrite: false, corrupted: true };
+    }
+
+    const version = parsed.schemaVersion;
+
+    if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+        return { missions: [], needsRewrite: false, corrupted: true };
+    }
+
+    // Never read or rewrite data written by a newer app version: doing so
+    // could silently discard fields this build does not understand.
+    if (version > MISSIONS_SCHEMA_VERSION) {
+        console.error(`Unsupported missions schema version ${version}; keeping storage untouched.`);
+        return { missions: [], needsRewrite: false, corrupted: true };
+    }
+
+    if (!Array.isArray(parsed.missions)) {
+        return { missions: [], needsRewrite: false, corrupted: true };
+    }
+
+    return {
+        missions: parsed.missions,
+        needsRewrite: version < MISSIONS_SCHEMA_VERSION,
+        corrupted: false,
+    };
+}
+
+async function readMissions(): Promise<ParsedMissions> {
     let raw: string | null;
 
     try {
         raw = await AsyncStorage.getItem(MISSIONS_KEY);
     } catch (error) {
         console.error('Error reading missions:', error);
-        return { missions: [], corrupted: true };
+        return { missions: [], corrupted: true, needsRewrite: false };
     }
 
     if (!raw) {
-        return { missions: [], corrupted: false };
+        return { missions: [], corrupted: false, needsRewrite: false };
     }
 
     let parsed: unknown;
@@ -118,44 +177,59 @@ async function readMissions(): Promise<LoadedMissions> {
         parsed = JSON.parse(raw);
     } catch (error) {
         console.error('Corrupted missions JSON:', error);
-        return { missions: [], corrupted: true };
+        return { missions: [], corrupted: true, needsRewrite: false };
     }
 
-    if (!Array.isArray(parsed)) {
-        console.error('Corrupted missions payload: expected an array');
-        return { missions: [], corrupted: true };
+    const payload = parseStoredPayload(parsed);
+
+    if (payload.corrupted) {
+        console.error('Corrupted missions payload');
+        return { missions: [], corrupted: true, needsRewrite: false };
     }
 
     try {
         return {
-            missions: parsed.map((item) => {
+            missions: payload.missions.map((item) => {
                 if (!isRecord(item)) {
                     throw new Error('Invalid mission record');
                 }
                 return normalizeMission(item);
             }),
             corrupted: false,
+            needsRewrite: payload.needsRewrite,
         };
     } catch (error) {
         console.error('Corrupted missions payload:', error);
-        return { missions: [], corrupted: true };
+        return { missions: [], corrupted: true, needsRewrite: false };
     }
 }
 
 /**
  * Loads all missions with a flag indicating whether the stored payload could
  * be read. Callers can avoid replacing the in-memory list on corruption.
+ * A readable legacy payload is migrated to the current envelope in place.
  */
 export async function loadMissionsWithStatus(): Promise<LoadedMissions> {
-    return readMissions();
+    const parsed = await readMissions();
+
+    if (!parsed.corrupted && parsed.needsRewrite) {
+        // Best effort: if the rewrite fails the missions remain readable in
+        // memory and the next successful write persists the new envelope.
+        await writeMissions(parsed.missions);
+    }
+
+    return { missions: parsed.missions, corrupted: parsed.corrupted };
 }
 
 async function writeMissions(missions: Mission[]): Promise<boolean> {
     try {
-        await AsyncStorage.setItem(
-            MISSIONS_KEY,
-            JSON.stringify(missions.map(serializeMissionDates)),
-        );
+        const envelope: StoredMissionsEnvelope = {
+            schemaVersion: MISSIONS_SCHEMA_VERSION,
+            updatedAt: new Date().toISOString(),
+            missions: missions.map(serializeMissionDates),
+        };
+
+        await AsyncStorage.setItem(MISSIONS_KEY, JSON.stringify(envelope));
         return true;
     } catch (error) {
         console.error('Error saving missions:', error);
