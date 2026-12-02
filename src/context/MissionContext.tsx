@@ -18,6 +18,7 @@ import {
 } from '../services/storage';
 import { useData } from './DataContext';
 import { calculateTotal, getValorDiaria } from '../utils/calculations';
+import { migrateMissionSnapshots } from '../utils/missionMigration';
 import { DateHelpers } from '../utils/dateHelpers';
 import { createId } from '../utils/id';
 import { Alert } from 'react-native';
@@ -61,6 +62,7 @@ export function MissionProvider({ children }: { children: ReactNode }) {
     const [incluirAED, setIncluirAED] = useState<boolean>(false);
     const [calculatorRevision, setCalculatorRevision] = useState<number>(0);
     const storageErrorShownRef = useRef(false);
+    const loadRequestIdRef = useRef(0);
 
     // Derived from the current periods and table, so it never needs an effect.
     const valorTotal = useMemo(() => {
@@ -70,7 +72,11 @@ export function MissionProvider({ children }: { children: ReactNode }) {
 
     const loadSavedMissions = useCallback(
         async (migrateSnapshots: boolean = true) => {
+            const requestId = ++loadRequestIdRef.current;
             const result = await loadMissionsWithStatus();
+
+            // A newer load already started; its result is the source of truth.
+            if (requestId !== loadRequestIdRef.current) return;
 
             if (result.corrupted) {
                 // Never replace the in-memory list when the stored payload could
@@ -89,11 +95,12 @@ export function MissionProvider({ children }: { children: ReactNode }) {
             }
 
             const missions = result.missions;
+
             const shouldMigrate = migrateSnapshots;
 
             if (!shouldMigrate) {
                 setSavedMissions(
-                    missions.sort(
+                    [...missions].sort(
                         (a, b) =>
                             new Date(b.dataCriacao).getTime() - new Date(a.dataCriacao).getTime(),
                     ),
@@ -101,57 +108,17 @@ export function MissionProvider({ children }: { children: ReactNode }) {
                 return;
             }
 
-            let changed = false;
-
-            const normalized = missions.map((mission) => {
-                let missionChanged = false;
-
-                const periodos = mission.periodos.map((period) => {
-                    if (typeof period.valorUnitario === 'number') return period;
-
-                    missionChanged = true;
-                    return {
-                        ...period,
-                        valorUnitario: getValorDiaria(
-                            period.grupo,
-                            period.localidade,
-                            cadrimilData,
-                        ),
-                    };
-                });
-
-                const aedValue =
-                    typeof mission.aedValue === 'number'
-                        ? mission.aedValue
-                        : cadrimilData.aed.value;
-                if (aedValue !== mission.aedValue) missionChanged = true;
-
-                const tabelaMeta = mission.tabelaMeta ?? cadrimilData.meta;
-                if (tabelaMeta !== mission.tabelaMeta) missionChanged = true;
-
-                if (!missionChanged) return mission;
-
-                changed = true;
-                return {
-                    ...mission,
-                    periodos,
-                    aedValue,
-                    tabelaMeta,
-                    valorTotal: calculateTotal(
-                        periodos,
-                        mission.incluirAED,
-                        cadrimilData,
-                        aedValue,
-                    ),
-                };
-            });
+            const { missions: normalized, changed } = migrateMissionSnapshots(
+                missions,
+                cadrimilData,
+            );
 
             if (changed) {
                 await saveMissions(normalized);
             }
 
             setSavedMissions(
-                normalized.sort(
+                [...normalized].sort(
                     (a, b) => new Date(b.dataCriacao).getTime() - new Date(a.dataCriacao).getTime(),
                 ),
             );

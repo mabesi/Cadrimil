@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
     View,
     Text,
@@ -159,10 +159,10 @@ export function HelpScreen() {
                     ? 'TENTAR NOVAMENTE'
                     : 'CARREGANDO...';
 
-    const toggleSection = (title: string) => {
+    const toggleSection = useCallback((title: string) => {
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        setExpandedSection(expandedSection === title ? null : title);
-    };
+        setExpandedSection((current) => (current === title ? null : title));
+    }, []);
 
     const handleDonation = () => {
         Linking.openURL('https://apps.mabesi.dev/donate');

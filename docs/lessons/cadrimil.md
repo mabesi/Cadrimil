@@ -201,6 +201,11 @@ Cada lição recebe uma classificação:
   - **Prevenção**: renomear para `toDateString` ou documentar; testar fusos/DST. A exportação `.cmil` e o storage usam o mesmo formato date-only.
   - **Tag**: `ANTI`.
 
+- **Migração de snapshot podia zerar valores históricos** (corrigido em Dez/2026).
+  - **Impacto**: missões legadas sem `valorUnitario` eram migradas com a tabela atual; se o grupo/localidade não existisse mais, a taxa virava 0 e o `valorTotal` era regravado menor, de forma silenciosa.
+  - **Prevenção**: `migrateMissionSnapshots` só grava quando **todas** as taxas ausentes resolvem para um valor positivo; caso contrário, deixa a missão intacta e tenta novamente numa próxima carga com tabela mais nova. Coberto por testes.
+  - **Tag**: `ANTI`.
+
 - **Regra do AED ambígua**.
   - **Impacto**: o AED é multiplicado pelo total de militares de todos os períodos; se o mesmo militar aparecer em vários trechos, pode contar mais de uma vez.
   - **Prevenção**: documentar a regra de negócio e cobrir com testes. A calculadora agora exibe o AED histórico da missão, mas a regra de negócio ainda precisa de validação formal.
@@ -810,7 +815,7 @@ PDF
 - Teste manual no emulador/dispositivo.
 - Sem testes de componentes de UI; E2E Android coberto com Maestro.
 
-**Cobertura atual**: 84 testes unitários/integração em 10 arquivos (cálculos, AED, valores históricos, datas, contrato, agrupamento, formatação, cache de API, storage versionado, importação/exportação `.cmil`, API e PDF) e 4 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão e Minhas Missões). Ainda não há testes de componentes de UI isolados.
+**Cobertura atual**: 90 testes unitários/integração em 11 arquivos (cálculos, AED, valores históricos, migração de snapshots, datas, contrato, agrupamento, formatação, cache de API, storage versionado, importação/exportação `.cmil`, API e PDF) e 4 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão e Minhas Missões). Ainda não há testes de componentes de UI isolados.
 
 ### Pipeline recomendada
 
