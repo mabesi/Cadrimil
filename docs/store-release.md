@@ -8,7 +8,7 @@ Checklist e respostas de referência para o Google Play. O lançamento inicial �
 |---|---|
 | App | Cadrimil |
 | Package | `com.mabesi.cadrimil` |
-| Versão atual | `1.0.2` / `versionCode 2` |
+| Versão atual | `1.0.2` (versionCode gerenciado pelo EAS) |
 | Categoria sugerida | Ferramentas (Tools) |
 | Público | Adultos (militares e usuários do cálculo de diárias) |
 | Anúncios | Sim (AdMob, premiado opt-in) |
@@ -78,19 +78,20 @@ Se o crash reporting for adicionado no futuro, revisar esta seção (dados de di
 
 ## Política de privacidade
 
-- Arquivo fonte: `PRIVACY_POLICY.html` (cobre dados locais, AdMob/UMP, `.cmil` e PDF).
-- **Pendente:** publicar em uma URL estável e informar essa URL no Play Console. Sugestão: `https://apps.mabesi.dev/cadrimil/privacy`.
+- URL publicada: `https://apps.mabesi.dev/cadrimil/privacy_policy.html`.
+- Fonte no site: repositório `mabesi/apps`, arquivo `cadrimil/privacy_policy.html` (também em `PRIVACY_POLICY.html` neste app).
+- O conteúdo publicado deve ser mantido igual ao arquivo do app; após atualizar o repositório `apps`, confirme o deploy do GitHub Pages.
 - Manter a data de revisão do documento alinhada à versão publicada.
 
 ## Checklist antes de enviar
 
-> **versionCode:** o aparelho de teste tinha uma instalação anterior com `versionCode 18`. Se esse valor já foi enviado ao Play, o próximo envio precisa de `versionCode >= 19`. Confirme o maior valor já publicado em Play Console → App bundle explorer antes do build.
+> **versionCode:** o EAS gerencia o valor no modo `remote` com `autoIncrement` no perfil `production`. Antes do primeiro build, rode `eas build:version:set -p android` e informe um valor maior que o último enviado ao Play. O aparelho de teste tinha uma instalação antiga com `versionCode 18`; se ela veio do Play, use pelo menos `19`.
 
-- [ ] IDs reais do AdMob configurados no ambiente `production` do EAS.
-- [ ] `version` em `package.json` e `android.versionCode` atualizados, com `versionCode` maior que o último enviado.
+- [ ] IDs reais do AdMob configurados no ambiente `production` do EAS e visíveis em `eas env:list --environment production`.
+- [ ] `version` em `package.json` em `1.0.2` e `versionCode` remoto inicializado (`eas build:version:set -p android`).
 - [ ] `npx expo run:android --variant release` ou build EAS instalado e aberto em aparelho limpo.
-- [ ] `npm run e2e` verde em emulador Android.
-- [ ] Política de privacidade publicada e URL preenchida.
+- [x] `npm run e2e` verde em dispositivo Android.
+- [x] Política de privacidade publicada e URL preenchida.
 - [ ] Data Safety respondido conforme a tabela acima.
 - [ ] Declaração de anúncios e classificação de conteúdo revisadas.
 - [ ] Screenshots: cálculo com período, resumo/total, Minhas Missões, Tabelas e Ajuda.

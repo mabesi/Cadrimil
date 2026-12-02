@@ -151,12 +151,13 @@ eas build --platform android --profile production
 
 ### Checklist de release
 
-- [ ] Configurar os IDs reais do AdMob no ambiente `production` do EAS.
-- [ ] Atualizar `version` em `package.json` (o `app.config.ts` lê dessa fonte) e `android.versionCode`, sempre maior que o último enviado ao Play.
-- [ ] Incrementar `android.versionCode` em `app.config.ts` quando necessário.
+- [ ] Configurar os IDs reais do AdMob no ambiente `production` do EAS e confirmar com `eas env:list --environment production`.
+- [x] Manter `version` em `package.json` como fonte única (`1.0.2`).
+- [ ] Inicializar o `versionCode` remoto do EAS com `eas build:version:set -p android` (valor ≥ último enviado ao Play); a partir daí o `production` usa `autoIncrement`.
+- [x] Publicar a política de privacidade em `https://apps.mabesi.dev/cadrimil/privacy_policy.html`.
 - [ ] Revisar a política de privacidade e as opções de consentimento de anúncios.
 - [ ] Validar cálculo, edição, exportação/importação `.cmil` e geração de PDF.
-- [ ] Rodar `npm run e2e` em emulador Android com o APK release.
+- [x] Rodar `npm run e2e` em dispositivo Android com o APK release.
 - [ ] Gerar o build de produção e instalar em um dispositivo limpo.
 
 ## 🗂️ Estrutura do App

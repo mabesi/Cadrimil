@@ -266,7 +266,7 @@ Cada lição recebe uma classificação:
 
 - **Versão do app duplicada em `package.json`, `app.config.ts` e README** (corrigido em Dez/2026).
   - **Impacto**: divergência de versão.
-  - **Prevenção**: `app.config.ts` lê `version` de `package.json`; o README não fixa versão. `android.versionCode` continua manual e explícito.
+  - **Prevenção**: `app.config.ts` lê `version` de `package.json`; o README não fixa versão. O `versionCode` é gerenciado pelo EAS (`appVersionSource: remote` + `autoIncrement` no perfil `production`), inicializado com `eas build:version:set -p android`.
   - **Tag**: `BASE`.
 
 ### 3.4 UX, plataforma e layout
@@ -669,7 +669,7 @@ type MonetizationConfig = {
 
 **Como generalizar**:
 - `app.config.ts` lê variáveis de ambiente por perfil.
-- Versão única em `package.json` (`app.config.ts` lê de lá); `versionCode` manual.
+- Versão única em `package.json` (`app.config.ts` lê de lá); `versionCode` remoto via EAS (`autoIncrement`).
 - IDs de anúncio e chaves via EAS environment variables/secrets.
 - Checklist de assets e permissões.
 - CI atual: `npm ci`, lint, format check, typecheck, testes e `expo-doctor`; recomendado adicionar `expo install --check` e build.

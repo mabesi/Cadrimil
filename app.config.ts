@@ -147,6 +147,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
             backgroundColor: '#71FA55',
         },
         package: 'com.mabesi.cadrimil',
+        // Used by local builds; EAS production uses appVersionSource=remote + autoIncrement.
         versionCode: 2,
         predictiveBackGestureEnabled: false,
         // Missions contain unit/local data and there is no server backup.
