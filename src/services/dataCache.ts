@@ -5,6 +5,8 @@ import { isCadrimilData } from '../utils/validation';
 
 const CACHE_KEY = 'cadrimil_data_cache_v1';
 
+export const DATA_CACHE_KEY = CACHE_KEY;
+
 export interface CachedData {
     payload: CadrimilData;
     fetchedAt: string;
