@@ -197,10 +197,7 @@ cadrimil/
 ## 🧪 Qualidade
 
 ```bash
-npm run typecheck  # TypeScript
-npm run lint       # ESLint (eslint-config-expo)
-npm run format:check  # Prettier
-npm test           # Vitest
+npm run verify     # typecheck + lint + format check + testes + expo-doctor
 ```
 
 Use `npm run lint:fix` e `npm run format` para corrigir automaticamente. As regras do Prettier ficam em `.prettierrc.json` (4 espaços no código, aspas simples, largura 100) e o ESLint em `eslint.config.js` desliga apenas as regras que não se aplicam ao React Native, mantendo `eslint-config-prettier` para evitar conflitos.

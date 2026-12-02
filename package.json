@@ -12,6 +12,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm test && npx expo-doctor",
     "e2e": "maestro test .maestro/flows",
     "e2e:studio": "maestro studio",
     "test": "vitest run",

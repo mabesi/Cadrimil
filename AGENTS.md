@@ -18,7 +18,7 @@ npm run e2e            # Android: device/emulador exclusivo + app release instal
 npx expo-doctor
 ```
 
-Correções automáticas: `npm run lint:fix` e `npm run format`.
+Correções automáticas: `npm run lint:fix` e `npm run format`. Verificação completa: `npm run verify`.
 
 ## Estrutura
 

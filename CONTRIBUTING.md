@@ -16,6 +16,12 @@ npm run lint
 npm test
 ```
 
+Ou, para rodar toda a verificação de uma vez:
+
+```bash
+npm run verify
+```
+
 ## Fluxo de trabalho
 
 1. Abra uma issue descrevendo o problema ou a proposta.
@@ -25,10 +31,7 @@ npm test
 4. Antes de abrir o PR, rode:
 
 ```bash
-npm run typecheck
-npm run lint
-npm run format:check
-npm test
+npm run verify   # typecheck + lint + format + testes + expo-doctor
 ```
 
 5. Para mudanças de UI ou fluxo principal, rode também o E2E em um emulador Android:
