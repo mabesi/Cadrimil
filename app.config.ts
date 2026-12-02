@@ -1,6 +1,11 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- optional ad config files must be loaded defensively */
 import { ExpoConfig, ConfigContext } from 'expo/config';
 
+// Keep in sync with src/constants/missionFile.ts. Expo config evaluates this
+// file in isolation, so local TypeScript modules cannot be imported here.
+const MISSION_FILE_EXTENSION = 'cmil';
+const MISSION_FILE_UTI = 'com.mabesi.cadrimil.mission';
+
 interface AdMobConfig {
     androidAppId?: string;
     iosAppId?: string;
@@ -107,6 +112,28 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ios: {
         supportsTablet: true,
         bundleIdentifier: 'com.mabesi.cadrimil',
+        infoPlist: {
+            // Declares .cmil as an imported document type so the app appears in
+            // the iOS share/open sheet for mission files.
+            UTImportedTypeDeclarations: [
+                {
+                    UTTypeIdentifier: MISSION_FILE_UTI,
+                    UTTypeDescription: 'Missão do Cadrimil',
+                    UTTypeConformsTo: ['public.json', 'public.data'],
+                    UTTypeTagSpecification: {
+                        'public.filename-extension': [MISSION_FILE_EXTENSION],
+                    },
+                },
+            ],
+            CFBundleDocumentTypes: [
+                {
+                    CFBundleTypeName: 'Missão do Cadrimil',
+                    CFBundleTypeRole: 'Viewer',
+                    LSHandlerRank: 'Owner',
+                    LSItemContentTypes: [MISSION_FILE_UTI],
+                },
+            ],
+        },
     },
     scheme: 'cadrimil',
     android: {
@@ -124,12 +151,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
                     {
                         scheme: 'file',
                         mimeType: '*/*',
-                        pathPattern: '.*\\.cmil',
+                        pathPattern: `.*\\.${MISSION_FILE_EXTENSION}`,
                     },
                     {
                         scheme: 'content',
                         mimeType: '*/*',
-                        pathPattern: '.*\\.cmil',
+                        pathPattern: `.*\\.${MISSION_FILE_EXTENSION}`,
                     },
                 ],
                 category: ['BROWSABLE', 'DEFAULT'],

@@ -97,7 +97,7 @@ Cada lição recebe uma classificação:
 - **Sem observabilidade**: não há crash reporting, analytics ou logs estruturados.
 - **Dívidas de tipagem restantes**: casts de normalização de dados legados e uso de `expo-file-system/legacy`.
 - **Privacidade incompleta**: UMP implementado e política revisada, mas faltam Data Safety/Nutrition Label e revisão jurídica formal.
-- **iOS pendente**: declaração de UTI/document type para abrir `.cmil` compartilhado e validação do date picker no iOS.
+- **iOS parcialmente validado**: UTI e `CFBundleDocumentTypes` para `.cmil` já são declarados em `app.config.ts`; falta validar em dispositivo iOS a abertura de arquivo compartilhado e o date picker.
 
 ---
 
@@ -642,7 +642,7 @@ type MonetizationConfig = {
 ### 4.9 Build, configuração e distribuição
 
 **No Cadrimil**:
-- `app.config.ts` lê `ADMOB_*`, depois `adConfig.js`, depois `adConfig.example.js`; define nome, slug, versão, package, bundle ID, ícones, splash, intent filters e plugin do AdMob.
+- `app.config.ts` lê `ADMOB_*`, depois `adConfig.js`, depois `adConfig.example.js`; define nome, slug, versão, package, bundle ID, ícones, splash, intent filters Android, UTI/document type iOS para `.cmil` e plugin do AdMob.
 - Builds de produção validam formato e rejeitam IDs de teste/exemplo por plataforma.
 - `eas.json` com perfis `development` (dev client + APK), `preview` (APK) e `production`, cada um com `environment`.
 - `extra.eas.projectId` vincula o projeto ao EAS.
@@ -1029,7 +1029,7 @@ src/
 
 ## 12. Próximos passos sugeridos
 
-1. Fechar dívidas do Cadrimil: testes de integração/E2E restantes (PDF, API e UI), declaração iOS de `.cmil`, Data Safety/Nutrition Label e observabilidade.
+1. Fechar dívidas do Cadrimil: testes de integração/E2E restantes (PDF, API e UI), validação iOS de `.cmil`/date picker, Data Safety/Nutrition Label e observabilidade.
 2. Consolidar este documento com os equivalentes de outros projetos.
 3. Marcar cada lição como `BASE`, `ADAPT` ou `SPEC`.
 4. Definir o conjunto mínimo `BASE` (regras, estrutura, comandos, CI, privacidade).

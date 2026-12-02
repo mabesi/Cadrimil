@@ -6,6 +6,7 @@ import * as Sharing from 'expo-sharing';
 import Constants from 'expo-constants';
 import { Mission } from '../types';
 import { Colors } from '../constants/colors';
+import { MISSION_FILE_EXTENSION, MISSION_FILE_UTI } from '../constants/missionFile';
 import { formatCurrency } from '../utils/formatters';
 import { serializeMissionFileContent } from '../utils/missionSerialization';
 
@@ -24,7 +25,7 @@ export function MissionCard({ mission, onEdit, onDelete }: MissionCardProps) {
                 .normalize('NFD')
                 .replace(/[\u0300-\u036f]/g, '');
 
-            const fileName = `${normalizedName.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.cmil`;
+            const fileName = `${normalizedName.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.${MISSION_FILE_EXTENSION}`;
             const directory = FileSystem.cacheDirectory || FileSystem.documentDirectory;
 
             if (!directory) {
@@ -42,7 +43,7 @@ export function MissionCard({ mission, onEdit, onDelete }: MissionCardProps) {
                 await Sharing.shareAsync(fileUri, {
                     mimeType: 'application/json',
                     dialogTitle: `Compartilhar ${mission.nomeMissao}`,
-                    UTI: 'com.mabesi.cadrimil.mission', // Custom UTI for iOS if needed, or stick to public.json but with .cmil
+                    UTI: MISSION_FILE_UTI,
                 });
             } else {
                 Alert.alert('Erro', 'Compartilhamento não disponível neste dispositivo');

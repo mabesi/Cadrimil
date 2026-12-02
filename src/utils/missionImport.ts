@@ -1,6 +1,7 @@
 // Reading, validating and normalizing mission files (.cmil / .json).
 import * as FileSystem from 'expo-file-system/legacy';
 import { Mission } from '../types';
+import { MISSION_FILE_EXTENSION } from '../constants/missionFile';
 import { DateHelpers } from './dateHelpers';
 import { createId } from './id';
 import { MISSION_FILE_FORMAT, MISSION_FILE_SCHEMA_VERSION } from './missionSerialization';
@@ -8,6 +9,8 @@ import { MISSION_FILE_FORMAT, MISSION_FILE_SCHEMA_VERSION } from './missionSeria
 export type MissionImportResult = { ok: true; mission: Mission } | { ok: false; error: string };
 
 type UnwrappedMissionFile = { ok: true; value: unknown } | { ok: false; error: string };
+
+const MISSION_FILE_URL_PATTERN = new RegExp(`\\.${MISSION_FILE_EXTENSION}$`, 'i');
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -221,7 +224,7 @@ export async function readMissionFile(uri: string): Promise<MissionImportResult>
                 return invalid('Não foi possível acessar o armazenamento temporário.');
             }
 
-            temporaryFile = `${FileSystem.cacheDirectory}mission_import_${createId()}.cmil`;
+            temporaryFile = `${FileSystem.cacheDirectory}mission_import_${createId()}.${MISSION_FILE_EXTENSION}`;
             await FileSystem.copyAsync({ from: uri, to: temporaryFile });
             fileUri = temporaryFile;
         }
@@ -254,7 +257,7 @@ export function isMissionFileUrl(url: string): boolean {
     const path = url.split(/[?#]/)[0];
 
     if (path.startsWith('file://')) {
-        return /\.cmil$/i.test(path);
+        return MISSION_FILE_URL_PATTERN.test(path);
     }
 
     return path.startsWith('content://');
