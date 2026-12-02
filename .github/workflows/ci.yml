@@ -37,3 +37,6 @@ jobs:
 
       - name: Expo Doctor
         run: npx --yes expo-doctor
+
+      - name: Bundle check
+        run: npx expo export --platform android
