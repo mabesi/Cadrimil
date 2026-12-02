@@ -84,3 +84,4 @@ O workflow manual `.github/workflows/e2e-android.yml` executa `prebuild`, `assem
 - `INSTALL_FAILED_VERSION_DOWNGRADE`: existe uma versão com `versionCode` maior instalada; desinstale antes de testar.
 - Avast/antivírus alerta "app suspeito" em builds assinados com a chave de debug: é falso positivo comum de sideload. Dispense o alerta ou adicione uma exceção para o Cadrimil antes de rodar os fluxos.
 - Build release com IDs reais do AdMob: os fluxos não abrem anúncios, então o consentimento não bloqueia os testes.
+- Emulador fecha sozinho (SIGSEGV) durante builds pesados: gere o APK antes de iniciar o emulador; em máquinas sem KVM, use `-gpu swiftshader_indirect` e evite rodar build e emulador ao mesmo tempo.

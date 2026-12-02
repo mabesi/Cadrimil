@@ -40,3 +40,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# adConfig.js is intentionally NOT ignored here: local/preview EAS builds may
+# use it. Production should provide ADMOB_* environment variables instead.

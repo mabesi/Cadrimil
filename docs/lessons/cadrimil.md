@@ -849,7 +849,7 @@ PDF
 ### Repositório
 - [x] README com propósito, stack, comandos e requisitos reais
 - [x] LICENSE
-- [ ] `.gitignore` e `.easignore` revisados
+- [x] `.gitignore` e `.easignore` revisados
 - [x] `.env.example` / `adConfig.example.js`
 - [x] `CONTRIBUTING.md`
 - [x] template de PR e issue
