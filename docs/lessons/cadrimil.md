@@ -259,9 +259,9 @@ Cada lição recebe uma classificação:
   - **Prevenção**: regra `-keep class * extends androidx.room.RoomDatabase { *; }`, aplicada por `plugins/withRoomProguardRules.js` para sobreviver ao `prebuild`/EAS, e validação do build release em emulador/dispositivo antes de publicar.
   - **Tag**: `ANTI`.
 
-- **Versão do app duplicada em `package.json`, `app.config.ts` e README**.
+- **Versão do app duplicada em `package.json`, `app.config.ts` e README** (corrigido em Dez/2026).
   - **Impacto**: divergência de versão.
-  - **Prevenção**: fonte única (ex.: `app.config.ts` lê `package.json`) e script de verificação.
+  - **Prevenção**: `app.config.ts` lê `version` de `package.json`; o README não fixa versão. `android.versionCode` continua manual e explícito.
   - **Tag**: `BASE`.
 
 ### 3.4 UX, plataforma e layout
@@ -659,8 +659,8 @@ type MonetizationConfig = {
 
 **Como generalizar**:
 - `app.config.ts` lê variáveis de ambiente por perfil.
+- Versão única em `package.json` (`app.config.ts` lê de lá); `versionCode` manual.
 - IDs de anúncio e chaves via EAS environment variables/secrets.
-- Script de release que atualiza versão em um único lugar (avaliar; hoje é manual).
 - Checklist de assets e permissões.
 - CI atual: `npm ci`, lint, format check, typecheck, testes e `expo-doctor`; recomendado adicionar `expo install --check` e build.
 - Documentar `android/` gerado e o que é CNG.

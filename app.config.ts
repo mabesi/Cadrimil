@@ -6,6 +6,9 @@ import { ExpoConfig, ConfigContext } from 'expo/config';
 const MISSION_FILE_EXTENSION = 'cmil';
 const MISSION_FILE_UTI = 'com.mabesi.cadrimil.mission';
 
+// Single source of truth for the app version.
+const { version: appVersion } = require('./package.json') as { version: string };
+
 interface AdMobConfig {
     androidAppId?: string;
     iosAppId?: string;
@@ -107,7 +110,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ...config,
     name: 'Cadrimil',
     slug: 'cadrimil',
-    version: '1.0.2',
+    version: appVersion,
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'light',
