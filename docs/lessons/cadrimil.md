@@ -178,7 +178,7 @@ Cada lição recebe uma classificação:
 
 - **Storage corrompido retornava lista vazia e podia ser sobrescrito** (corrigido).
   - **Impacto**: perda permanente de missões após um JSON inválido e um novo salvamento.
-  - **Prevenção**: diferenciar “sem dados” de “corrompido”; manter a lista em memória e bloquear escritas até intervenção.
+  - **Prevenção**: diferenciar “sem dados” de “corrompido”; manter a lista em memória e bloquear escritas até intervenção. A UI agora avisa uma vez que as missões não puderam ser lidas, sem apagar o payload.
   - **Tag**: `ANTI`.
 
 - **Resposta antiga da API podia substituir cache mais novo** (corrigido).

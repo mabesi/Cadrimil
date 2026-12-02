@@ -5,6 +5,7 @@ import React, {
     useContext,
     useEffect,
     useMemo,
+    useRef,
     useState,
     ReactNode,
 } from 'react';
@@ -59,6 +60,7 @@ export function MissionProvider({ children }: { children: ReactNode }) {
     const [savedMissions, setSavedMissions] = useState<Mission[]>([]);
     const [incluirAED, setIncluirAED] = useState<boolean>(false);
     const [calculatorRevision, setCalculatorRevision] = useState<number>(0);
+    const storageErrorShownRef = useRef(false);
 
     // Derived from the current periods and table, so it never needs an effect.
     const valorTotal = useMemo(() => {
@@ -74,6 +76,15 @@ export function MissionProvider({ children }: { children: ReactNode }) {
                 // Never replace the in-memory list when the stored payload could
                 // not be read. Writes are also blocked by the storage service.
                 console.error('Saved missions could not be read; keeping current list.');
+
+                if (!storageErrorShownRef.current) {
+                    storageErrorShownRef.current = true;
+                    Alert.alert(
+                        'Missões indisponíveis',
+                        'Não foi possível ler as missões salvas neste aparelho. Os dados existentes foram preservados; evite limpar os dados do app antes de tentar recuperá-los.',
+                    );
+                }
+
                 return;
             }
 
