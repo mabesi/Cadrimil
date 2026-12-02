@@ -177,6 +177,13 @@ export function HelpScreen() {
         Linking.openURL('https://apps.mabesi.dev');
     };
 
+    const handlePrivacyPolicy = () => {
+        Linking.openURL('https://apps.mabesi.dev/cadrimil/privacy_policy.html').catch((error) => {
+            console.warn('Unable to open privacy policy:', error);
+            Alert.alert('Erro', 'Não foi possível abrir a política de privacidade.');
+        });
+    };
+
     return (
         <View style={GlobalStyles.container}>
             <ExpoStatusBar style="dark" />
@@ -465,6 +472,19 @@ export function HelpScreen() {
                     </Text>
                 </AccordionItem>
 
+                {/* Privacy Policy */}
+                <View style={styles.privacyPolicyContainer}>
+                    <TouchableOpacity
+                        onPress={handlePrivacyPolicy}
+                        activeOpacity={0.7}
+                        accessibilityRole="link"
+                        accessibilityLabel="Abrir política de privacidade"
+                        testID="privacy-policy-link"
+                    >
+                        <Text style={styles.privacyPolicyLink}>Política de Privacidade</Text>
+                    </TouchableOpacity>
+                </View>
+
                 {/* Developer Footer */}
                 <View style={styles.footer}>
                     <View style={styles.devContainer}>
@@ -589,6 +609,18 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: Colors.primary,
         textDecorationLine: 'underline',
+    },
+    privacyPolicyContainer: {
+        marginTop: 20,
+        marginBottom: 4,
+        alignItems: 'center',
+    },
+    privacyPolicyLink: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: Colors.primary,
+        textDecorationLine: 'underline',
+        padding: 8,
     },
     heartIcon: {
         fontSize: 18,

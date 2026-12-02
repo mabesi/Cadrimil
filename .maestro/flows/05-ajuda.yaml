@@ -11,6 +11,13 @@ name: Ajuda e doação
 - assertVisible: 'DOAR'
 - assertVisible:
     id: help-ad-button
+- scrollUntilVisible:
+    element:
+      id: privacy-policy-link
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: privacy-policy-link
 
 - tapOn: '← Voltar'
 - assertVisible:
