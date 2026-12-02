@@ -4,9 +4,7 @@ import { Mission } from '../types';
 import { DateHelpers } from './dateHelpers';
 import { createId } from './id';
 
-export type MissionImportResult =
-    | { ok: true; mission: Mission }
-    | { ok: false; error: string };
+export type MissionImportResult = { ok: true; mission: Mission } | { ok: false; error: string };
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -21,9 +19,7 @@ function toNonEmptyString(value: unknown): string | null {
 }
 
 function toNonNegativeNumber(value: unknown): number | null {
-    const parsed = typeof value === 'string' && value.trim() !== ''
-        ? Number(value)
-        : value;
+    const parsed = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
 
     if (typeof parsed !== 'number' || !Number.isFinite(parsed) || parsed < 0) {
         return null;
@@ -33,9 +29,7 @@ function toNonNegativeNumber(value: unknown): number | null {
 }
 
 function toPositiveInteger(value: unknown): number | null {
-    const parsed = typeof value === 'string' && value.trim() !== ''
-        ? Number(value)
-        : value;
+    const parsed = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
 
     if (typeof parsed !== 'number' || !Number.isInteger(parsed) || parsed <= 0) {
         return null;
@@ -141,11 +135,8 @@ export function validateMissionObject(value: unknown): MissionImportResult {
     const aedValue = toNonNegativeNumber(value.aedValue);
     const mission: UnknownRecord = {
         ...value,
-        nomeMissao:
-            toNonEmptyString(value.nomeMissao) ?? 'Missão Importada',
-        dataCriacao: dataCriacao
-            ? dataCriacao.toISOString()
-            : new Date().toISOString(),
+        nomeMissao: toNonEmptyString(value.nomeMissao) ?? 'Missão Importada',
+        dataCriacao: dataCriacao ? dataCriacao.toISOString() : new Date().toISOString(),
         periodos,
         incluirAED: value.incluirAED === true,
     };

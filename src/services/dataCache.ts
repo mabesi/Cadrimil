@@ -40,10 +40,7 @@ export async function loadDataCache(): Promise<CachedData | null> {
     }
 }
 
-export async function saveDataCache(
-    payload: CadrimilData,
-    fetchedAt: string
-): Promise<void> {
+export async function saveDataCache(payload: CadrimilData, fetchedAt: string): Promise<void> {
     try {
         const cached: CachedData = { payload, fetchedAt };
         await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(cached));

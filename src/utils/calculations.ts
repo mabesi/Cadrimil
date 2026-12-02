@@ -5,11 +5,7 @@ import { DateHelpers } from './dateHelpers';
 /**
  * Get the valor da diária for a specific grupo and localidade
  */
-export function getValorDiaria(
-    grupo: string,
-    localidade: string,
-    data: CadrimilData
-): number {
+export function getValorDiaria(grupo: string, localidade: string, data: CadrimilData): number {
     if (data.diarias[grupo] && data.diarias[grupo][localidade]) {
         return data.diarias[grupo][localidade];
     }
@@ -29,11 +25,7 @@ export function getPeriodValorUnitario(period: Period, data: CadrimilData): numb
 /**
  * Calculate the number of diárias for a period
  */
-export function calcularDiarias(
-    inicio: Date,
-    fim: Date,
-    contarInteiro: boolean
-): number {
+export function calcularDiarias(inicio: Date, fim: Date, contarInteiro: boolean): number {
     const totalDays = DateHelpers.differenceInDays(fim, inicio) + 1;
     if (totalDays <= 0) return 0;
 
@@ -49,7 +41,7 @@ export function calculateTotal(
     periods: Period[],
     incluirAED: boolean,
     data: CadrimilData,
-    aedValue: number = data.aed.value
+    aedValue: number = data.aed.value,
 ): number {
     let total = 0;
     let totalMilitares = 0;
@@ -59,7 +51,7 @@ export function calculateTotal(
         const numDiarias = calcularDiarias(
             period.dataInicio,
             period.dataFim,
-            period.contarUltimoDiaInteiro
+            period.contarUltimoDiaInteiro,
         );
         const custoPeriodo = numDiarias * valorUnitario * period.quantidadeMilitares;
         total += custoPeriodo;
@@ -96,16 +88,16 @@ export function calculateIndividualMissionTotal(
     periods: Period[],
     incluirAED: boolean,
     data: CadrimilData,
-    aedValue: number = data.aed.value
+    aedValue: number = data.aed.value,
 ): IndividualMissionTotal {
-    const userPeriods = periods.filter(period => period.registrarEmMinhasMissoes);
+    const userPeriods = periods.filter((period) => period.registrarEmMinhasMissoes);
     let diariasTotal = 0;
 
-    const periodos = userPeriods.map(period => {
+    const periodos = userPeriods.map((period) => {
         const numDiarias = calcularDiarias(
             period.dataInicio,
             period.dataFim,
-            period.contarUltimoDiaInteiro
+            period.contarUltimoDiaInteiro,
         );
         const valorUnitario = getPeriodValorUnitario(period, data);
         const valorDiarias = numDiarias * valorUnitario;

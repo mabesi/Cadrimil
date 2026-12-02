@@ -38,7 +38,7 @@ export async function loadCadrimilData(): Promise<CadrimilData> {
         if (!response.ok) {
             throw new CadrimilApiError(
                 `Erro HTTP ${response.status} ao carregar dados da API.`,
-                isRetryableStatus(response.status)
+                isRetryableStatus(response.status),
             );
         }
 
@@ -47,7 +47,7 @@ export async function loadCadrimilData(): Promise<CadrimilData> {
         if (controller.signal.aborted) {
             throw new CadrimilApiError(
                 'Tempo limite ao carregar os dados da API. Verifique sua conexão.',
-                true
+                true,
             );
         }
 
@@ -61,10 +61,7 @@ export async function loadCadrimilData(): Promise<CadrimilData> {
         }
 
         console.error('Error loading Cadrimil data:', error);
-        throw new CadrimilApiError(
-            'Erro ao carregar dados da API. Verifique sua conexão.',
-            true
-        );
+        throw new CadrimilApiError('Erro ao carregar dados da API. Verifique sua conexão.', true);
     } finally {
         clearTimeout(timeoutId);
     }
@@ -82,7 +79,7 @@ export async function loadCadrimilData(): Promise<CadrimilData> {
  */
 export async function loadCadrimilDataWithRetry(
     maxRetries: number = 3,
-    retryDelay: number = 1000
+    retryDelay: number = 1000,
 ): Promise<CadrimilData> {
     let lastError: Error | null = null;
 
@@ -97,13 +94,13 @@ export async function loadCadrimilDataWithRetry(
             }
 
             if (i < maxRetries - 1) {
-                await new Promise(resolve => setTimeout(resolve, retryDelay * (i + 1)));
+                await new Promise((resolve) => setTimeout(resolve, retryDelay * (i + 1)));
             }
         }
     }
 
-    throw lastError || new CadrimilApiError(
-        'Erro ao carregar dados da API após várias tentativas.',
-        false
+    throw (
+        lastError ||
+        new CadrimilApiError('Erro ao carregar dados da API após várias tentativas.', false)
     );
 }

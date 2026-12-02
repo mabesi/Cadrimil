@@ -18,17 +18,16 @@ export function MyMissionCard({ mission }: MyMissionCardProps) {
         mission.periodos,
         mission.incluirAED,
         cadrimilData,
-        mission.aedValue
+        mission.aedValue,
     );
 
-    const grupos = Array.from(
-        new Set(result.periodos.map(item => item.period.grupo))
-    ).sort();
-    const grupoLabel = grupos.length === 0
-        ? 'Grupo —'
-        : grupos.length === 1
-            ? `Grupo ${grupos[0]}`
-            : `Grupos ${grupos.join(', ')}`;
+    const grupos = Array.from(new Set(result.periodos.map((item) => item.period.grupo))).sort();
+    const grupoLabel =
+        grupos.length === 0
+            ? 'Grupo —'
+            : grupos.length === 1
+              ? `Grupo ${grupos[0]}`
+              : `Grupos ${grupos.join(', ')}`;
     const showGroupPerPeriod = grupos.length > 1;
 
     return (
@@ -53,9 +52,7 @@ export function MyMissionCard({ mission }: MyMissionCardProps) {
                             <View style={styles.periodHeader}>
                                 <Text style={styles.periodTitle} numberOfLines={1}>
                                     {index + 1}.{' '}
-                                    {showGroupPerPeriod
-                                        ? `${item.period.grupo} - `
-                                        : ''}
+                                    {showGroupPerPeriod ? `${item.period.grupo} - ` : ''}
                                     {cadrimilData.localidades[item.period.localidade]}
                                 </Text>
                                 <Text style={styles.periodValue}>
@@ -75,17 +72,13 @@ export function MyMissionCard({ mission }: MyMissionCardProps) {
             {mission.incluirAED && (
                 <View style={styles.aedRow}>
                     <Text style={styles.aedLabel}>AED:</Text>
-                    <Text style={styles.aedValue}>
-                        R$ {formatCurrency(result.aedTotal)}
-                    </Text>
+                    <Text style={styles.aedValue}>R$ {formatCurrency(result.aedTotal)}</Text>
                 </View>
             )}
 
             <View style={styles.totalRow}>
                 <Text style={styles.totalLabel}>Total:</Text>
-                <Text style={styles.totalValue}>
-                    R$ {formatCurrency(result.total)}
-                </Text>
+                <Text style={styles.totalValue}>R$ {formatCurrency(result.total)}</Text>
             </View>
         </View>
     );

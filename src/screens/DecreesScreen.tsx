@@ -1,13 +1,6 @@
 // Decrees Screen
 import React from 'react';
-import {
-    View,
-    Text,
-    ScrollView,
-    StyleSheet,
-    Linking,
-    TouchableOpacity,
-} from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Linking, TouchableOpacity } from 'react-native';
 import { useData } from '../context/DataContext';
 import { DataStatusBanner } from '../components/DataStatusBanner';
 import { Colors } from '../constants/colors';
@@ -17,7 +10,7 @@ export function DecreesScreen() {
     const { cadrimilData } = useData();
 
     const handleOpenLink = (url: string) => {
-        Linking.openURL(url).catch(err => {
+        Linking.openURL(url).catch((err) => {
             console.error('Error opening link:', err);
         });
     };

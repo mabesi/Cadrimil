@@ -30,9 +30,7 @@ function toDate(value: unknown): Date | null {
 }
 
 function toPositiveInteger(value: unknown): number | null {
-    const parsed = typeof value === 'string' && value.trim() !== ''
-        ? Number(value)
-        : value;
+    const parsed = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
 
     if (typeof parsed !== 'number' || !Number.isInteger(parsed) || parsed <= 0) {
         return null;
@@ -53,8 +51,7 @@ function normalizeMission(value: UnknownRecord): Mission {
     // Legacy missions had the individual registration at mission level.
     // They are migrated to the per-period flag on load.
     const legacyMeuGrupo = typeof value.meuGrupo === 'string' ? value.meuGrupo : null;
-    const legacyRegistrar =
-        Boolean(value.registrarEmMinhasMissoes) && legacyMeuGrupo !== null;
+    const legacyRegistrar = Boolean(value.registrarEmMinhasMissoes) && legacyMeuGrupo !== null;
 
     const {
         meuGrupo: _legacyMeuGrupo,
@@ -79,9 +76,8 @@ function normalizeMission(value: UnknownRecord): Mission {
             throw new Error(`Invalid mission period range at index ${index}`);
         }
 
-        const id = typeof rawPeriod.id === 'string' && rawPeriod.id.length > 0
-            ? rawPeriod.id
-            : createId();
+        const id =
+            typeof rawPeriod.id === 'string' && rawPeriod.id.length > 0 ? rawPeriod.id : createId();
 
         return {
             ...rawPeriod,
@@ -132,7 +128,7 @@ async function readMissions(): Promise<LoadedMissions> {
 
     try {
         return {
-            missions: parsed.map(item => {
+            missions: parsed.map((item) => {
                 if (!isRecord(item)) {
                     throw new Error('Invalid mission record');
                 }
@@ -158,7 +154,7 @@ async function writeMissions(missions: Mission[]): Promise<boolean> {
     try {
         await AsyncStorage.setItem(
             MISSIONS_KEY,
-            JSON.stringify(missions.map(serializeMissionDates))
+            JSON.stringify(missions.map(serializeMissionDates)),
         );
         return true;
     } catch (error) {
@@ -194,7 +190,7 @@ export async function saveMission(mission: Mission): Promise<boolean> {
     }
 
     const missions = current.missions;
-    const existingIndex = missions.findIndex(m => m.id === mission.id);
+    const existingIndex = missions.findIndex((m) => m.id === mission.id);
 
     if (existingIndex > -1) {
         missions[existingIndex] = mission;
@@ -216,5 +212,5 @@ export async function deleteMission(id: string): Promise<boolean> {
         return false;
     }
 
-    return writeMissions(current.missions.filter(m => m.id !== id));
+    return writeMissions(current.missions.filter((m) => m.id !== id));
 }

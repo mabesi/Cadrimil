@@ -84,9 +84,7 @@ describe('calculateTotal', () => {
     });
 
     it('uses the historical rate stored in the period', () => {
-        expect(
-            calculateTotal([makePeriod({ valorUnitario: 1000 })], false, data)
-        ).toBe(5000);
+        expect(calculateTotal([makePeriod({ valorUnitario: 1000 })], false, data)).toBe(5000);
     });
 });
 
@@ -103,7 +101,7 @@ describe('calculateIndividualMissionTotal', () => {
                 }),
             ],
             true,
-            data
+            data,
         );
 
         expect(result.diariasTotal).toBe(2000);

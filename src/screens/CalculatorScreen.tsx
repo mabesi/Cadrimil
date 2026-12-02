@@ -1,5 +1,5 @@
 // Calculator Screen
-import React, { useState, useLayoutEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import {
     View,
     Text,
@@ -37,7 +37,6 @@ export function CalculatorScreen() {
         currentPeriods,
         incluirAED,
         valorTotal,
-        calculatorRevision,
         addPeriod,
         removePeriod,
         saveMission,
@@ -61,28 +60,15 @@ export function CalculatorScreen() {
     const scrollRef = useRef<ScrollViewInstance>(null);
     const meuGrupoRegistradoRef = useRef<string | null>(null);
 
-    // Sync mission name when loading a saved mission or resetting
-    // Sync mission name and reset form when loading a saved mission or resetting
-    useLayoutEffect(() => {
-        setNomeMissao(currentMissionState.nomeMissao);
-        // Reset form fields
-        setLocalidade('');
-        setGrupo('');
-        setQuantidade('');
-        setDataInicio(new Date());
-        setDataFim(new Date());
-        setContarInteiro(false);
-        setRegistrarEmMinhasMissoes(false);
-        meuGrupoRegistradoRef.current = null;
-        setEditingPeriodId(null);
-    }, [calculatorRevision]);
+    // The screen is remounted by the navigator whenever calculatorRevision
+    // changes, so the form resets naturally without an effect.
 
-    const localidadeOptions = Object.keys(cadrimilData.localidades).map(key => ({
+    const localidadeOptions = Object.keys(cadrimilData.localidades).map((key) => ({
         label: cadrimilData.localidades[key],
         value: key,
     }));
 
-    const grupoOptions = Object.keys(cadrimilData.grupos).map(key => ({
+    const grupoOptions = Object.keys(cadrimilData.grupos).map((key) => ({
         label: `${key} - ${cadrimilData.grupos[key]}`,
         value: key,
     }));
@@ -104,7 +90,7 @@ export function CalculatorScreen() {
         }
 
         const editingPeriod = editingPeriodId
-            ? currentPeriods.find(period => period.id === editingPeriodId)
+            ? currentPeriods.find((period) => period.id === editingPeriodId)
             : undefined;
 
         // Preserve the historical rate when editing dates/quantity.
@@ -122,7 +108,7 @@ export function CalculatorScreen() {
             const localidadeLabel = cadrimilData.localidades[localidade] ?? localidade;
             Alert.alert(
                 'Valor não encontrado',
-                `Não há valor de diária cadastrado para ${grupoLabel} em ${localidadeLabel}.`
+                `Não há valor de diária cadastrado para ${grupoLabel} em ${localidadeLabel}.`,
             );
             return;
         }
@@ -174,10 +160,7 @@ export function CalculatorScreen() {
     };
 
     const handleGrupoChange = (value: string) => {
-        if (
-            registrarEmMinhasMissoes &&
-            value !== meuGrupoRegistradoRef.current
-        ) {
+        if (registrarEmMinhasMissoes && value !== meuGrupoRegistradoRef.current) {
             setRegistrarEmMinhasMissoes(false);
             meuGrupoRegistradoRef.current = null;
         }
@@ -198,18 +181,14 @@ export function CalculatorScreen() {
     };
 
     const handleRemovePeriod = (id: string) => {
-        Alert.alert(
-            'Confirmar Exclusão',
-            'Tem certeza que deseja remover este período?',
-            [
-                { text: 'Cancelar', style: 'cancel' },
-                {
-                    text: 'Remover',
-                    style: 'destructive',
-                    onPress: () => removePeriod(id),
-                },
-            ]
-        );
+        Alert.alert('Confirmar Exclusão', 'Tem certeza que deseja remover este período?', [
+            { text: 'Cancelar', style: 'cancel' },
+            {
+                text: 'Remover',
+                style: 'destructive',
+                onPress: () => removePeriod(id),
+            },
+        ]);
     };
 
     const handleSaveMission = async () => {
@@ -217,28 +196,24 @@ export function CalculatorScreen() {
     };
 
     const handleResetCalculator = () => {
-        Alert.alert(
-            'Limpar formulário',
-            'Deseja limpar todos os dados do cálculo atual?',
-            [
-                { text: 'Cancelar', style: 'cancel' },
-                {
-                    text: 'Limpar',
-                    style: 'destructive',
-                    onPress: () => {
-                        resetCalculator();
-                        scrollRef.current?.scrollTo({ y: 0, animated: true });
-                    },
+        Alert.alert('Limpar formulário', 'Deseja limpar todos os dados do cálculo atual?', [
+            { text: 'Cancelar', style: 'cancel' },
+            {
+                text: 'Limpar',
+                style: 'destructive',
+                onPress: () => {
+                    resetCalculator();
+                    scrollRef.current?.scrollTo({ y: 0, animated: true });
                 },
-            ]
-        );
+            },
+        ]);
     };
 
     const handleToggleMyMissions = (value: boolean) => {
         if (value && !grupo) {
             Alert.alert(
                 'Atenção',
-                'Selecione o grupo do militar antes de registrar em Minhas Missões.'
+                'Selecione o grupo do militar antes de registrar em Minhas Missões.',
             );
             return;
         }
@@ -263,14 +238,14 @@ export function CalculatorScreen() {
                 aedValue: currentMissionState.aedValue ?? cadrimilData.aed.value,
                 tabelaMeta: currentMissionState.tabelaMeta ?? cadrimilData.meta,
                 valorTotal,
-                decretosReferencia: cadrimilData.decretos.map(d => ({
+                decretosReferencia: cadrimilData.decretos.map((d) => ({
                     decree: d.decree,
                     date: d.date,
                 })),
             };
 
             await exportPDF(mission, cadrimilData);
-        } catch (error) {
+        } catch {
             Alert.alert('Erro', 'Erro ao gerar PDF');
         }
     };
@@ -278,9 +253,10 @@ export function CalculatorScreen() {
     const handleImportMission = async () => {
         try {
             const result = await DocumentPicker.getDocumentAsync({
-                type: Platform.OS === 'ios'
-                    ? '*/*'
-                    : ['application/json', 'application/octet-stream', 'text/plain'],
+                type:
+                    Platform.OS === 'ios'
+                        ? '*/*'
+                        : ['application/json', 'application/octet-stream', 'text/plain'],
                 copyToCacheDirectory: true,
             });
 
@@ -304,7 +280,6 @@ export function CalculatorScreen() {
             if (didImport) {
                 Alert.alert('Sucesso', `Missão "${imported.mission.nomeMissao}" importada!`);
             }
-
         } catch (error) {
             Alert.alert('Erro', 'Falha ao importar missão.');
             console.error(error);
@@ -470,7 +445,7 @@ export function CalculatorScreen() {
                             />
                         )}
                         <CustomButton
-                            title={editingPeriodId ? "ATUALIZAR" : "ADICIONAR"}
+                            title={editingPeriodId ? 'ATUALIZAR' : 'ADICIONAR'}
                             onPress={handleAddPeriod}
                             variant="primary"
                             style={{ flex: 1 }}
@@ -512,9 +487,7 @@ export function CalculatorScreen() {
                 {/* Resultado Total */}
                 <View style={styles.resultBox}>
                     <Text style={styles.resultLabel}>VALOR TOTAL CALCULADO</Text>
-                    <Text style={styles.resultValue}>
-                        R$ {formatCurrency(valorTotal)}
-                    </Text>
+                    <Text style={styles.resultValue}>R$ {formatCurrency(valorTotal)}</Text>
                 </View>
 
                 {/* Ações */}

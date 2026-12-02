@@ -24,7 +24,7 @@ export function CustomSelect({
     items,
     placeholder = 'Selecione...',
 }: CustomSelectProps) {
-    const selectedItem = items.find(item => item.value === value);
+    const selectedItem = items.find((item) => item.value === value);
     const displayText = selectedItem ? selectedItem.label : placeholder;
 
     return (
@@ -50,11 +50,7 @@ export function CustomSelect({
                         accessibilityElementsHidden
                         importantForAccessibility="no-hide-descendants"
                     >
-                        <Text
-                            style={styles.displayText}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                        >
+                        <Text style={styles.displayText} numberOfLines={1} ellipsizeMode="tail">
                             {displayText}
                         </Text>
                     </View>

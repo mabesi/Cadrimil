@@ -16,7 +16,7 @@
 | Monetização | Link de doação externo + anúncio premiado (AdMob) com UMP |
 | Distribuição | EAS Build (development, preview, production) |
 | Testes e CI | Vitest + GitHub Actions |
-| Última revisão | 21/11/2026 |
+| Última revisão | 02/12/2026 |
 | Período analisado | Nov/2025 a Nov/2026 |
 | Fontes | Código-fonte, histórico Git, sessões do Antigravity, README, `package.json`, políticas e builds |
 | Status | Documento vivo; revisar a cada projeto concluído |
@@ -90,7 +90,7 @@ Cada lição recebe uma classificação:
 
 ### O que precisa amadurecer
 
-- **Sem lint nem testes de integração/E2E**: há testes unitários e CI para typecheck/testes, mas ainda faltam lint, integração e E2E.
+- **Sem testes de integração/E2E**: lint e format check foram adotados (ESLint + Prettier); ainda faltam testes de integração e E2E.
 - **Atualização offline ainda básica**: há fallback, timeout, retry e cache monotônico, mas falta sincronização em background e teste automatizado do fluxo.
 - **Versionamento de schema incompleto**: o JSON remoto é validado com `schemaVersion` exato; as missões salvas ainda não têm versão nem migração.
 - **Strings em português hardcoded**: não há i18n.
@@ -305,9 +305,9 @@ Cada lição recebe uma classificação:
 
 ### 3.5 Qualidade, segurança e operação
 
-- **Ausência de ESLint/Prettier; testes e CI adicionados** (parcialmente corrigido).
+- **Ausência de ESLint/Prettier; corrigido** (nov/2026, reforçado em dez/2026).
   - **Impacto**: erros só aparecem em runtime ou em revisão manual.
-  - **Prevenção**: pipeline mínima (`typecheck`, `lint`, `test`, `build`) e branch protection. Hoje há typecheck, Vitest e CI; faltam lint/format e testes de integração.
+  - **Prevenção**: pipeline mínima (`typecheck`, `lint`, `format:check`, `test`, `build`) e branch protection. Hoje há ESLint (`eslint-config-expo`), Prettier, typecheck, Vitest e CI; faltam testes de integração/E2E.
   - **Tag**: `BASE`.
 
 - **Uso de `any`, `as never` e `@ts-ignore`** (corrigido).
@@ -390,6 +390,12 @@ Cada lição recebe uma classificação:
 - **Limpeza de código morto**.
   - **Decisão**: remover `LoadingSpinner`, APIs de storage sem uso, tokens/estilos/cores/imports órfãos e assets não referenciados; manter apenas o necessário.
   - **Efeito**: menos superfície de manutenção e bundle mais enxuto.
+  - **Tag**: `BASE`.
+
+- **Lint e formatação (Dez/2026)**.
+  - **Decisão**: `eslint-config-expo` em flat config + `eslint-config-prettier`; Prettier com `tabWidth: 4`, aspas simples e largura 100; scripts `lint`, `lint:fix`, `format` e `format:check`; CI passou a rodar lint e format check.
+  - **Achados corrigidos**: `valorTotal` virou estado derivado (`useMemo`), reset da calculadora passou a usar remontagem por `key` em vez de `setState` em efeito, `AccordionItem` saiu de dentro do render da Ajuda e imports/tipos sem uso foram removidos.
+  - **Efeito**: feedback automático de estilo e de erros comuns de hooks, sem depender de revisão manual.
   - **Tag**: `BASE`.
 
 ---
@@ -648,7 +654,7 @@ type MonetizationConfig = {
 - IDs de anúncio e chaves via EAS environment variables/secrets.
 - Script de release que atualiza versão em um único lugar (avaliar; hoje é manual).
 - Checklist de assets e permissões.
-- CI atual: `npm ci`, typecheck, testes e `expo-doctor`; recomendado adicionar lint, `expo install --check` e build.
+- CI atual: `npm ci`, lint, format check, typecheck, testes e `expo-doctor`; recomendado adicionar `expo install --check` e build.
 - Documentar `android/` gerado e o que é CNG.
 
 **Cuidados**:
@@ -756,7 +762,7 @@ PDF
 - Error boundary global.
 - Camada de i18n.
 - Camada de observabilidade.
-- Testes de integração/E2E e lint.
+- Testes de integração/E2E.
 
 ---
 
@@ -781,12 +787,14 @@ PDF
 ### Situação atual
 
 - `npx tsc --noEmit` / `npm run typecheck` — verificação estática.
+- `npm run lint` / `npm run lint:fix` — ESLint com `eslint-config-expo` e `eslint-config-prettier`.
+- `npm run format:check` / `npm run format` — Prettier.
 - `npx expo-doctor` e `npx expo install --check` — dependências.
 - `npm audit` — vulnerabilidades.
 - `npm test` — testes unitários com Vitest.
-- CI no GitHub Actions: `npm ci`, typecheck, testes e `expo-doctor`.
+- CI no GitHub Actions: `npm ci`, lint, format check, typecheck, testes e `expo-doctor`.
 - Teste manual no emulador/dispositivo.
-- Sem lint, testes de integração ou E2E.
+- Sem testes de integração ou E2E.
 
 **Cobertura atual**: 21 testes em 4 arquivos, cobrindo cálculo de diárias, AED, valores históricos, validação do contrato, agrupamento por ano e formatação monetária. Ainda não há testes de storage, importação, PDF, API ou UI.
 
@@ -977,6 +985,8 @@ type Mission = {
 
 ```bash
 npm run typecheck
+npm run lint
+npm run format:check
 npm test
 npx expo install --check
 npx expo-doctor
@@ -1019,7 +1029,7 @@ src/
 
 ## 12. Próximos passos sugeridos
 
-1. Fechar dívidas do Cadrimil: ESLint/Prettier, testes de integração/E2E, `schemaVersion` do storage local, declaração iOS de `.cmil`, Data Safety/Nutrition Label e observabilidade.
+1. Fechar dívidas do Cadrimil: testes de integração/E2E, `schemaVersion` do storage local, declaração iOS de `.cmil`, Data Safety/Nutrition Label e observabilidade.
 2. Consolidar este documento com os equivalentes de outros projetos.
 3. Marcar cada lição como `BASE`, `ADAPT` ou `SPEC`.
 4. Definir o conjunto mínimo `BASE` (regras, estrutura, comandos, CI, privacidade).

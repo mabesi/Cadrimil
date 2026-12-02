@@ -1,5 +1,13 @@
 // Data Context for managing Cadrimil API data
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
+import React, {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+    ReactNode,
+} from 'react';
 import { CadrimilData } from '../types';
 import { loadCadrimilDataWithRetry } from '../services/api';
 import { loadDataCache, saveDataCache } from '../services/dataCache';
@@ -57,7 +65,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
             if (!isAtLeastAsNew(freshData.meta.updatedAt, latestUpdatedAtRef.current)) {
                 console.warn(
                     'Ignoring older Cadrimil data received from the API:',
-                    freshData.meta.updatedAt
+                    freshData.meta.updatedAt,
                 );
                 return;
             }
@@ -71,9 +79,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
             setUpdatedAt(freshData.meta.updatedAt);
             await saveDataCache(freshData, now);
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : 'Erro ao carregar dados da API.'
-            );
+            setError(err instanceof Error ? err.message : 'Erro ao carregar dados da API.');
         } finally {
             setIsRefreshing(false);
         }

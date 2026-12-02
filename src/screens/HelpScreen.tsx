@@ -26,7 +26,30 @@ import { GlobalStyles } from '../constants/styles';
 import { Colors } from '../constants/colors';
 import type { RootStackParamList } from '../navigation/types';
 
+interface AccordionItemProps {
+    title: string;
+    expanded: boolean;
+    onToggle: (title: string) => void;
+    children: React.ReactNode;
+}
 
+function AccordionItem({ title, expanded, onToggle, children }: AccordionItemProps) {
+    return (
+        <View style={styles.accordionItem}>
+            <TouchableOpacity
+                style={styles.accordionHeader}
+                onPress={() => onToggle(title)}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityState={{ expanded }}
+            >
+                <Text style={styles.accordionTitle}>{title}</Text>
+                <Text style={styles.accordionIcon}>{expanded ? '−' : '+'}</Text>
+            </TouchableOpacity>
+            {expanded && <View style={styles.accordionContent}>{children}</View>}
+        </View>
+    );
+}
 
 export function HelpScreen() {
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -37,17 +60,15 @@ export function HelpScreen() {
 
     // Use the provided Ad Unit ID from config or Test ID for development.
     // The ID is managed in adConfig.js / ADMOB_* env vars via app.config.ts.
-    const configuredAdUnitId = Platform.OS === 'ios'
-        ? Constants.expoConfig?.extra?.adMob?.iosRewardedUnitId
-        : Constants.expoConfig?.extra?.adMob?.androidRewardedUnitId;
-    const adUnitId = __DEV__
-        ? TestIds.REWARDED
-        : (configuredAdUnitId || TestIds.REWARDED);
+    const configuredAdUnitId =
+        Platform.OS === 'ios'
+            ? Constants.expoConfig?.extra?.adMob?.iosRewardedUnitId
+            : Constants.expoConfig?.extra?.adMob?.androidRewardedUnitId;
+    const adUnitId = __DEV__ ? TestIds.REWARDED : configuredAdUnitId || TestIds.REWARDED;
 
-    const rewarded = useRewardedAd(
-        adsAllowed ? adUnitId : null,
-        { requestNonPersonalizedAdsOnly: true }
-    );
+    const rewarded = useRewardedAd(adsAllowed ? adUnitId : null, {
+        requestNonPersonalizedAdsOnly: true,
+    });
     const { isLoaded, isShowing, isClosed, error, load, show, isEarnedReward } = rewarded;
 
     // In production, ask for UMP consent before loading any ad.
@@ -57,16 +78,16 @@ export function HelpScreen() {
         let mounted = true;
 
         AdsConsent.gatherConsent()
-            .then(consentInfo => {
+            .then((consentInfo) => {
                 if (!mounted) return;
 
                 setAdsAllowed(consentInfo.canRequestAds);
                 setPrivacyOptionsRequired(
                     consentInfo.privacyOptionsRequirementStatus ===
-                    AdsConsentPrivacyOptionsRequirementStatus.REQUIRED
+                        AdsConsentPrivacyOptionsRequirementStatus.REQUIRED,
                 );
             })
-            .catch(consentError => {
+            .catch((consentError) => {
                 console.warn('Unable to gather ads consent:', consentError);
                 if (mounted) setAdsAllowed(false);
             });
@@ -84,10 +105,7 @@ export function HelpScreen() {
 
     React.useEffect(() => {
         if (isEarnedReward) {
-            Alert.alert(
-                'Obrigado!',
-                'Obrigado por apoiar o desenvolvimento do Cadrimil!'
-            );
+            Alert.alert('Obrigado!', 'Obrigado por apoiar o desenvolvimento do Cadrimil!');
         }
     }, [isEarnedReward]);
 
@@ -103,7 +121,7 @@ export function HelpScreen() {
         if (!adsAllowed) {
             Alert.alert(
                 'Anúncios indisponíveis',
-                'Não foi possível carregar anúncios neste dispositivo ou o consentimento não foi concedido.'
+                'Não foi possível carregar anúncios neste dispositivo ou o consentimento não foi concedido.',
             );
             return;
         }
@@ -122,23 +140,24 @@ export function HelpScreen() {
     };
 
     const handlePrivacyOptions = () => {
-        AdsConsent.showPrivacyOptionsForm().catch(privacyError => {
+        AdsConsent.showPrivacyOptionsForm().catch((privacyError) => {
             console.warn('Unable to show privacy options:', privacyError);
             Alert.alert('Erro', 'Não foi possível abrir as opções de privacidade.');
         });
     };
 
-    const adButtonLabel = adsAllowed === false
-        ? 'INDISPONÍVEL'
-        : adsAllowed === null
-            ? 'AGUARDE...'
-            : isShowing
+    const adButtonLabel =
+        adsAllowed === false
+            ? 'INDISPONÍVEL'
+            : adsAllowed === null
+              ? 'AGUARDE...'
+              : isShowing
                 ? 'EXIBINDO...'
                 : isLoaded
-                    ? 'VER ANÚNCIO'
-                    : error
-                        ? 'TENTAR NOVAMENTE'
-                        : 'CARREGANDO...';
+                  ? 'VER ANÚNCIO'
+                  : error
+                    ? 'TENTAR NOVAMENTE'
+                    : 'CARREGANDO...';
 
     const toggleSection = (title: string) => {
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -152,28 +171,6 @@ export function HelpScreen() {
     const openDeveloperSite = () => {
         Linking.openURL('https://apps.mabesi.dev');
     };
-
-    const AccordionItem = ({ title, children }: { title: string; children: React.ReactNode }) => (
-        <View style={styles.accordionItem}>
-            <TouchableOpacity
-                style={styles.accordionHeader}
-                onPress={() => toggleSection(title)}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: expandedSection === title }}
-            >
-                <Text style={styles.accordionTitle}>{title}</Text>
-                <Text style={styles.accordionIcon}>
-                    {expandedSection === title ? '−' : '+'}
-                </Text>
-            </TouchableOpacity>
-            {expandedSection === title && (
-                <View style={styles.accordionContent}>
-                    {children}
-                </View>
-            )}
-        </View>
-    );
 
     return (
         <View style={GlobalStyles.container}>
@@ -198,7 +195,6 @@ export function HelpScreen() {
                     { paddingBottom: insets.bottom + 24 },
                 ]}
             >
-
                 {/* Donation Section */}
                 <View style={styles.donationContainer}>
                     <Text style={styles.donationText}>
@@ -220,7 +216,7 @@ export function HelpScreen() {
                             style={[
                                 styles.customDonationButton,
                                 styles.adButton,
-                                !adsAllowed && styles.disabledButton
+                                !adsAllowed && styles.disabledButton,
                             ]}
                             onPress={handleWatchAd}
                             activeOpacity={0.7}
@@ -247,9 +243,7 @@ export function HelpScreen() {
                             accessibilityRole="button"
                             accessibilityLabel="Opções de privacidade"
                         >
-                            <Text style={styles.privacyText}>
-                                Opções de privacidade
-                            </Text>
+                            <Text style={styles.privacyText}>Opções de privacidade</Text>
                         </TouchableOpacity>
                     )}
                 </View>
@@ -257,42 +251,57 @@ export function HelpScreen() {
                 {/* Usage Information */}
                 <Text style={styles.sectionHeader}>Como Usar</Text>
 
-                <AccordionItem title="Calculadora de Diárias">
+                <AccordionItem
+                    title="Calculadora de Diárias"
+                    expanded={expandedSection === 'Calculadora de Diárias'}
+                    onToggle={toggleSection}
+                >
                     <Text style={styles.text}>
                         A aba "Cálculo" é a principal ferramenta para simular os valores a receber.
                         {'\n\n'}
                         <Text style={styles.bold}>Passo a passo:</Text>
                         {'\n'}
-                        1. <Text style={styles.bold}>Localidade:</Text> escolha o destino da missão. A localidade influencia o valor da diária.
+                        1. <Text style={styles.bold}>Localidade:</Text> escolha o destino da missão.
+                        A localidade influencia o valor da diária.
                         {'\n'}
-                        2. <Text style={styles.bold}>Grupo:</Text> selecione o círculo hierárquico correspondente.
+                        2. <Text style={styles.bold}>Grupo:</Text> selecione o círculo hierárquico
+                        correspondente.
                         {'\n'}
-                        3. <Text style={styles.bold}>QTD:</Text> informe a quantidade de militares do grupo naquele período.
+                        3. <Text style={styles.bold}>QTD:</Text> informe a quantidade de militares
+                        do grupo naquele período.
                         {'\n'}
-                        4. <Text style={styles.bold}>Período:</Text> selecione as datas de início e fim da missão.
+                        4. <Text style={styles.bold}>Período:</Text> selecione as datas de início e
+                        fim da missão.
                         {'\n'}
-                        5. <Text style={styles.bold}>Adicionar:</Text> toque em "ADICIONAR". O app calcula a quantidade de diárias e o valor daquele trecho.
+                        5. <Text style={styles.bold}>Adicionar:</Text> toque em "ADICIONAR". O app
+                        calcula a quantidade de diárias e o valor daquele trecho.
                         {'\n\n'}
                         <Text style={styles.bold}>Opções do período:</Text>
-                        {'\n'}
-                        • <Text style={styles.bold}>Último dia inteiro:</Text> marque "Contar
-                        último dia como diária inteira (1.0)" quando o último dia também deve
-                        ser pago integralmente. Sem a marcação, ele conta como meia diária.
-                        {'\n'}
-                        • <Text style={styles.bold}>AED:</Text> em "Opções Adicionais", marque
+                        {'\n'}• <Text style={styles.bold}>Último dia inteiro:</Text> marque "Contar
+                        último dia como diária inteira (1.0)" quando o último dia também deve ser
+                        pago integralmente. Sem a marcação, ele conta como meia diária.
+                        {'\n'}• <Text style={styles.bold}>AED:</Text> em "Opções Adicionais", marque
                         "Incluir Adicional de Embarque e Desembarque" para somar o AED ao total.
                         {'\n\n'}
                         <Text style={styles.bold}>Gerenciando períodos:</Text>
-                        {'\n'}
-                        • <Text style={styles.bold}>Editar (✏️):</Text> toque no lápis do cartão do período. O formulário é preenchido e a tela volta ao topo; altere os dados e toque em "ATUALIZAR".
-                        {'\n'}
-                        • <Text style={styles.bold}>Excluir (🗑️):</Text> toque na lixeira e confirme a exclusão para remover o período.
+                        {'\n'}• <Text style={styles.bold}>Editar (✏️):</Text> toque no lápis do
+                        cartão do período. O formulário é preenchido e a tela volta ao topo; altere
+                        os dados e toque em "ATUALIZAR".
+                        {'\n'}• <Text style={styles.bold}>Excluir (🗑️):</Text> toque na lixeira e
+                        confirme a exclusão para remover o período.
                         {'\n\n'}
-                        <Text style={styles.note}>Nota: você pode adicionar vários períodos na mesma missão. O total geral aparece no final da tela.</Text>
+                        <Text style={styles.note}>
+                            Nota: você pode adicionar vários períodos na mesma missão. O total geral
+                            aparece no final da tela.
+                        </Text>
                     </Text>
                 </AccordionItem>
 
-                <AccordionItem title="Minhas Missões">
+                <AccordionItem
+                    title="Minhas Missões"
+                    expanded={expandedSection === 'Minhas Missões'}
+                    onToggle={toggleSection}
+                >
                     <Text style={styles.paragraph}>
                         Use esta opção quando você faz parte de um dos grupos lançados e quer
                         acompanhar apenas os seus valores individuais.
@@ -303,26 +312,26 @@ export function HelpScreen() {
                         {'\n'}
                         1. Selecione o grupo do trecho no formulário de cálculo.
                         {'\n'}
-                        2. Marque a opção "Registrar em Minhas Missões", logo abaixo de
-                        "Contar último dia como diária inteira".
+                        2. Marque a opção "Registrar em Minhas Missões", logo abaixo de "Contar
+                        último dia como diária inteira".
                         {'\n'}
-                        3. O app exibirá "Meu grupo: ...". A marcação vale para o trecho que
-                        está sendo lançado.
+                        3. O app exibirá "Meu grupo: ...". A marcação vale para o trecho que está
+                        sendo lançado.
                         {'\n'}
                         4. Adicione ou atualize o período e salve a missão normalmente.
                         {'\n\n'}
-                        Ao alterar o Grupo, a marcação é desfeita automaticamente. Marque
-                        novamente se o novo trecho também for seu. Ao editar um trecho, a
-                        marcação é carregada junto com as demais informações.
+                        Ao alterar o Grupo, a marcação é desfeita automaticamente. Marque novamente
+                        se o novo trecho também for seu. Ao editar um trecho, a marcação é carregada
+                        junto com as demais informações.
                     </Text>
 
                     <Text style={styles.subtitle}>Visualização</Text>
                     <Text style={styles.paragraph}>
-                        Na aba "Missões", a seção "Minhas Missões" fica aberta, mas os grupos
-                        de ano começam recolhidos. Toque no ano para expandir e ver os cartões
-                        com apenas os trechos marcados, as suas diárias, o AED (quando
-                        incluído) e o total individual. Cada grupo de ano mostra no cabeçalho
-                        o total recebido naquele ano.
+                        Na aba "Missões", a seção "Minhas Missões" fica aberta, mas os grupos de ano
+                        começam recolhidos. Toque no ano para expandir e ver os cartões com apenas
+                        os trechos marcados, as suas diárias, o AED (quando incluído) e o total
+                        individual. Cada grupo de ano mostra no cabeçalho o total recebido naquele
+                        ano.
                     </Text>
                     <Text style={styles.paragraph}>
                         Ao final da seção é exibido o total recebido por você, somando todos os
@@ -335,54 +344,60 @@ export function HelpScreen() {
                     </Text>
                 </AccordionItem>
 
-                <AccordionItem title="Gerenciando Missões">
+                <AccordionItem
+                    title="Gerenciando Missões"
+                    expanded={expandedSection === 'Gerenciando Missões'}
+                    onToggle={toggleSection}
+                >
                     <Text style={styles.paragraph}>
                         A aba "Missões" possui duas seções: "Minhas Missões", com a visão
-                        individual, e "Todas as Missões", com a visão completa dos gastos de
-                        todos os grupos e militares. Em ambas, as missões são ordenadas pela
-                        data de início do primeiro trecho e agrupadas por ano. As seções ficam
-                        abertas; os grupos de ano começam recolhidos.
+                        individual, e "Todas as Missões", com a visão completa dos gastos de todos
+                        os grupos e militares. Em ambas, as missões são ordenadas pela data de
+                        início do primeiro trecho e agrupadas por ano. As seções ficam abertas; os
+                        grupos de ano começam recolhidos.
                     </Text>
 
                     <Text style={styles.subtitle}>Todas as Missões</Text>
                     <Text style={styles.paragraph}>
-                        Os cartões mostram o nome da missão, a quantidade de períodos, se o AED
-                        foi incluído e o valor total. Use os botões para editar, excluir ou
-                        exportar.
+                        Os cartões mostram o nome da missão, a quantidade de períodos, se o AED foi
+                        incluído e o valor total. Use os botões para editar, excluir ou exportar.
                     </Text>
 
                     <Text style={styles.paragraph}>
-                        <Text style={styles.bold}>✏️ Editar:</Text> carrega a missão na
-                        calculadora. Para alterar um período, toque no lápis do cartão do
-                        período; o formulário é preenchido e a tela volta ao topo.
+                        <Text style={styles.bold}>✏️ Editar:</Text> carrega a missão na calculadora.
+                        Para alterar um período, toque no lápis do cartão do período; o formulário é
+                        preenchido e a tela volta ao topo.
                     </Text>
 
                     <Text style={styles.paragraph}>
-                        <Text style={styles.bold}>🗑️ Excluir:</Text> remove a missão do
-                        histórico após confirmação.
+                        <Text style={styles.bold}>🗑️ Excluir:</Text> remove a missão do histórico
+                        após confirmação.
                     </Text>
 
                     <Text style={styles.paragraph}>
-                        <Text style={styles.bold}>📤 Exportar:</Text> gera um arquivo `.cmil`
-                        com os dados e os valores históricos da missão para backup ou
-                        compartilhamento.
+                        <Text style={styles.bold}>📤 Exportar:</Text> gera um arquivo `.cmil` com os
+                        dados e os valores históricos da missão para backup ou compartilhamento.
                     </Text>
 
                     <Text style={styles.subtitle}>Importando Missões</Text>
                     <Text style={styles.paragraph}>
-                        <Text style={styles.bold}>📥 Importar:</Text> na aba "Cálculo", ao lado
-                        do nome da missão, toque no botão de importação e selecione um arquivo
-                        `.json`. Para arquivos `.cmil`, abra diretamente pelo WhatsApp ou
-                        gerenciador de arquivos; o Cadrimil reconhece a extensão.
+                        <Text style={styles.bold}>📥 Importar:</Text> na aba "Cálculo", ao lado do
+                        nome da missão, toque no botão de importação e selecione um arquivo `.json`.
+                        Para arquivos `.cmil`, abra diretamente pelo WhatsApp ou gerenciador de
+                        arquivos; o Cadrimil reconhece a extensão.
                     </Text>
                     <Text style={styles.paragraph}>
-                        Missões importadas preservam os valores históricos e as marcações de
-                        "Minhas Missões" gravadas no arquivo. Arquivos antigos sem esses dados
-                        são congelados com a tabela disponível no momento da importação.
+                        Missões importadas preservam os valores históricos e as marcações de "Minhas
+                        Missões" gravadas no arquivo. Arquivos antigos sem esses dados são
+                        congelados com a tabela disponível no momento da importação.
                     </Text>
                 </AccordionItem>
 
-                <AccordionItem title="Gerando Relatórios (PDF)">
+                <AccordionItem
+                    title="Gerando Relatórios (PDF)"
+                    expanded={expandedSection === 'Gerando Relatórios (PDF)'}
+                    onToggle={toggleSection}
+                >
                     <Text style={styles.text}>
                         Você pode gerar um relatório detalhado da simulação para imprimir ou
                         compartilhar.
@@ -394,52 +409,53 @@ export function HelpScreen() {
                         2. Marque "Incluir Adicional de Embarque e Desembarque" se aplicável.
                         {'\n'}
                         3. Toque em "Relatório PDF" no final da tela.
-                        {'\n\n'}
-                        O PDF inclui os períodos, os cálculos detalhados, o AED, as referências
-                        legais e o total. Ele usa os valores históricos da missão e indica a
-                        vigência da tabela utilizada.
+                        {'\n\n'}O PDF inclui os períodos, os cálculos detalhados, o AED, as
+                        referências legais e o total. Ele usa os valores históricos da missão e
+                        indica a vigência da tabela utilizada.
                     </Text>
                 </AccordionItem>
 
-                <AccordionItem title="Tabela de Valores">
+                <AccordionItem
+                    title="Tabela de Valores"
+                    expanded={expandedSection === 'Tabela de Valores'}
+                    onToggle={toggleSection}
+                >
                     <Text style={styles.text}>
                         A aba "Tabelas" serve para consulta rápida dos valores vigentes.
-                        {'\n\n'}
-                        • Visualize as diárias organizadas por Círculo Hierárquico e
+                        {'\n\n'}• Visualize as diárias organizadas por Círculo Hierárquico e
                         Localidade.
-                        {'\n'}
-                        • Consulte o valor do Adicional de Embarque e Desembarque (AED).
-                        {'\n'}
-                        • As tabelas são atualizadas conforme a legislação vigente.
-                        {'\n'}
-                        • Missões já salvas mantêm os valores da época; a tabela atual vale
+                        {'\n'}• Consulte o valor do Adicional de Embarque e Desembarque (AED).
+                        {'\n'}• As tabelas são atualizadas conforme a legislação vigente.
+                        {'\n'}• Missões já salvas mantêm os valores da época; a tabela atual vale
                         para novos cálculos.
                     </Text>
                 </AccordionItem>
 
-                <AccordionItem title="Funcionamento Offline">
+                <AccordionItem
+                    title="Funcionamento Offline"
+                    expanded={expandedSection === 'Funcionamento Offline'}
+                    onToggle={toggleSection}
+                >
                     <Text style={styles.text}>
                         O app tenta atualizar a tabela de valores pela API. Se não conseguir
-                        acessar, usa a última tabela salva no dispositivo ou a tabela embutida
-                        no aplicativo.
-                        {'\n\n'}
-                        • Um aviso na tela informa a fonte e a data da tabela em uso.
-                        {'\n'}
-                        • Toque em "Tentar atualizar" para buscar a versão mais recente.
-                        {'\n'}
-                        • Missões salvas continuam disponíveis e mantêm os valores históricos.
+                        acessar, usa a última tabela salva no dispositivo ou a tabela embutida no
+                        aplicativo.
+                        {'\n\n'}• Um aviso na tela informa a fonte e a data da tabela em uso.
+                        {'\n'}• Toque em "Tentar atualizar" para buscar a versão mais recente.
+                        {'\n'}• Missões salvas continuam disponíveis e mantêm os valores históricos.
                     </Text>
                 </AccordionItem>
 
-                <AccordionItem title="Decretos e Legislação">
+                <AccordionItem
+                    title="Decretos e Legislação"
+                    expanded={expandedSection === 'Decretos e Legislação'}
+                    onToggle={toggleSection}
+                >
                     <Text style={styles.text}>
                         A aba "Decretos" contém a base legal utilizada para os cálculos.
-                        {'\n\n'}
-                        • Consulte os decretos que regulamentam as diárias militares.
-                        {'\n'}
-                        • Verifique as regras para pagamento de adicionais e indenizações.
-                        {'\n'}
-                        • Mantenha-se informado sobre seus direitos e deveres em missões.
+                        {'\n\n'}• Consulte os decretos que regulamentam as diárias militares.
+                        {'\n'}• Verifique as regras para pagamento de adicionais e indenizações.
+                        {'\n'}• Mantenha-se informado sobre seus direitos e deveres em missões.
                     </Text>
                 </AccordionItem>
 

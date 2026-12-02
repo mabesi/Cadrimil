@@ -54,10 +54,7 @@ function isCadrimilMeta(value: unknown): boolean {
         return false;
     }
 
-    if (
-        !isNonEmptyString(value.updatedAt) ||
-        Number.isNaN(new Date(value.updatedAt).getTime())
-    ) {
+    if (!isNonEmptyString(value.updatedAt) || Number.isNaN(new Date(value.updatedAt).getTime())) {
         return false;
     }
 
@@ -80,7 +77,7 @@ function isCadrimilMeta(value: unknown): boolean {
 function isDiarias(
     value: unknown,
     grupos: Record<string, string>,
-    localidades: Record<string, string>
+    localidades: Record<string, string>,
 ): boolean {
     if (!isRecord(value)) return false;
 
@@ -98,7 +95,7 @@ function isDiarias(
         if (!isNumberMap(valores)) return false;
         if (Object.keys(valores).length !== localidadeKeys.length) return false;
 
-        return localidadeKeys.every(localidade => hasOwn(valores, localidade));
+        return localidadeKeys.every((localidade) => hasOwn(valores, localidade));
     });
 }
 

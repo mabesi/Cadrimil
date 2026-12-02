@@ -63,7 +63,7 @@ export interface Mission {
     aedValue: number;
     tabelaMeta: CadrimilMeta;
     valorTotal: number;
-    decretosReferencia: Array<{ decree: string; date: string }>;
+    decretosReferencia: { decree: string; date: string }[];
 }
 
 export interface MissionState {

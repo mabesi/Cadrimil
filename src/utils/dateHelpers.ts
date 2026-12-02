@@ -1,5 +1,9 @@
 // Date helper functions using date-fns
-import { parseISO as dateFnsParseISO, differenceInDays as dateFnsDifferenceInDays, format as dateFnsFormat } from 'date-fns';
+import {
+    parseISO as dateFnsParseISO,
+    differenceInDays as dateFnsDifferenceInDays,
+    format as dateFnsFormat,
+} from 'date-fns';
 
 export const DateHelpers = {
     parseISO: (isoString: string): Date => {

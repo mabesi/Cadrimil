@@ -1,10 +1,10 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
 export type MainTabParamList = {
-    'Cálculo': undefined;
-    'Missões': undefined;
-    'Tabelas': undefined;
-    'Decretos': undefined;
+    Cálculo: undefined;
+    Missões: undefined;
+    Tabelas: undefined;
+    Decretos: undefined;
 };
 
 export type RootStackParamList = {

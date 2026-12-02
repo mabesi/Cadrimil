@@ -15,7 +15,7 @@ function toDate(value: unknown): Date | null {
 
 export function getMissionStartDate(mission: Mission): Date {
     const starts = mission.periodos
-        .map(period => toDate(period.dataInicio))
+        .map((period) => toDate(period.dataInicio))
         .filter((date): date is Date => date !== null)
         .sort((a, b) => a.getTime() - b.getTime());
 
@@ -25,15 +25,13 @@ export function getMissionStartDate(mission: Mission): Date {
     return Number.isNaN(createdAt.getTime()) ? new Date(0) : createdAt;
 }
 
-export function groupMissionsByYear(
-    missions: Mission[]
-): Array<{ year: number; missions: Mission[] }> {
+export function groupMissionsByYear(missions: Mission[]): { year: number; missions: Mission[] }[] {
     const sorted = [...missions].sort(
-        (a, b) => getMissionStartDate(a).getTime() - getMissionStartDate(b).getTime()
+        (a, b) => getMissionStartDate(a).getTime() - getMissionStartDate(b).getTime(),
     );
     const groups = new Map<number, Mission[]>();
 
-    sorted.forEach(mission => {
+    sorted.forEach((mission) => {
         const year = getMissionStartDate(mission).getFullYear();
         const group = groups.get(year) ?? [];
         group.push(mission);

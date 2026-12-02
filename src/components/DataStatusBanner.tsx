@@ -32,21 +32,19 @@ export function DataStatusBanner() {
         dataSource === 'cache'
             ? 'a tabela salva no dispositivo'
             : dataSource === 'bundled'
-                ? 'a tabela embutida no app'
-                : 'a tabela de valores';
+              ? 'a tabela embutida no app'
+              : 'a tabela de valores';
 
     const message = error
         ? `${error} Usando ${sourceLabel}${dateText}.`
         : isRefreshing
-            ? 'Atualizando tabela de valores...'
-            : `Usando ${sourceLabel}${dateText}.`;
+          ? 'Atualizando tabela de valores...'
+          : `Usando ${sourceLabel}${dateText}.`;
 
     const showRetry = !isRefreshing && (dataSource !== 'network' || Boolean(error));
 
     return (
-        <View
-            style={[styles.container, error ? styles.errorContainer : styles.warningContainer]}
-        >
+        <View style={[styles.container, error ? styles.errorContainer : styles.warningContainer]}>
             <Text style={styles.message} accessibilityLiveRegion="polite">
                 {message}
             </Text>

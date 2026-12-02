@@ -18,7 +18,7 @@ export type SerializedMission = Omit<Mission, 'periodos'> & {
 export function serializeMissionDates(mission: Mission): SerializedMission {
     return {
         ...mission,
-        periodos: mission.periodos.map(period => ({
+        periodos: mission.periodos.map((period) => ({
             ...period,
             dataInicio: DateHelpers.toISOString(period.dataInicio),
             dataFim: DateHelpers.toISOString(period.dataFim),

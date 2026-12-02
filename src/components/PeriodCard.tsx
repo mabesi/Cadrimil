@@ -23,7 +23,7 @@ export function PeriodCard({ period, onRemove, onEdit }: PeriodCardProps) {
     const numDiarias = calcularDiarias(
         period.dataInicio,
         period.dataFim,
-        period.contarUltimoDiaInteiro
+        period.contarUltimoDiaInteiro,
     );
     const valorUnitario = getPeriodValorUnitario(period, cadrimilData);
     const custoPeriodo = numDiarias * valorUnitario * period.quantidadeMilitares;
@@ -54,17 +54,13 @@ export function PeriodCard({ period, onRemove, onEdit }: PeriodCardProps) {
                         )}
                     </View>
                 </View>
-                <Text style={styles.subtitle}>
-                    {cadrimilData.localidades[period.localidade]}
-                </Text>
+                <Text style={styles.subtitle}>{cadrimilData.localidades[period.localidade]}</Text>
                 <Text style={styles.dates}>
                     {DateHelpers.format(period.dataInicio, 'dd/MM/yyyy')} -{' '}
                     {DateHelpers.format(period.dataFim, 'dd/MM/yyyy')}
                     <Text style={styles.diarias}> ({numDiarias.toFixed(1)} Diárias)</Text>
                 </Text>
-                <Text style={styles.cost}>
-                    Custo: R$ {formatCurrency(custoPeriodo)}
-                </Text>
+                <Text style={styles.cost}>Custo: R$ {formatCurrency(custoPeriodo)}</Text>
                 {period.registrarEmMinhasMissoes && (
                     <Text style={styles.myMissionBadge}>✓ Minhas Missões</Text>
                 )}

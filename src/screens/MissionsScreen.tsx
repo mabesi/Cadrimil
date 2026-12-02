@@ -1,12 +1,6 @@
 // Missions Screen
 import React, { useEffect, useRef, useState } from 'react';
-import {
-    View,
-    Text,
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-} from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useMission } from '../context/MissionContext';
@@ -50,15 +44,15 @@ export function MissionsScreen() {
         navigation.navigate('Cálculo');
     };
 
-    const myMissions = savedMissions.filter(mission =>
-        mission.periodos.some(period => period.registrarEmMinhasMissoes)
+    const myMissions = savedMissions.filter((mission) =>
+        mission.periodos.some((period) => period.registrarEmMinhasMissoes),
     );
     const myMissionGroups = groupMissionsByYear(myMissions);
     const allMissionGroups = groupMissionsByYear(savedMissions);
 
     const toggleYear = (section: MissionSection, year: number) => {
         const key = `${section}-${year}`;
-        setExpandedYears(prev => ({
+        setExpandedYears((prev) => ({
             ...prev,
             [key]: !prev[key],
         }));
@@ -70,12 +64,15 @@ export function MissionsScreen() {
 
     const calculateMyMissionsTotal = (missions: Mission[]) => {
         return missions.reduce((total, mission) => {
-            return total + calculateIndividualMissionTotal(
-                mission.periodos,
-                mission.incluirAED,
-                cadrimilData,
-                mission.aedValue
-            ).total;
+            return (
+                total +
+                calculateIndividualMissionTotal(
+                    mission.periodos,
+                    mission.incluirAED,
+                    cadrimilData,
+                    mission.aedValue,
+                ).total
+            );
         }, 0);
     };
 
@@ -83,10 +80,7 @@ export function MissionsScreen() {
 
     return (
         <View style={GlobalStyles.container}>
-            <ScrollView
-                style={styles.scrollView}
-                contentContainerStyle={styles.content}
-            >
+            <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
                 {savedMissions.length === 0 ? (
                     <Text style={styles.emptyText}>
                         Nenhuma missão salva ainda. Use a aba "Cálculo" para salvar uma nova.
@@ -124,23 +118,23 @@ export function MissionsScreen() {
                                     {myMissions.length === 0 ? (
                                         <Text style={styles.emptyText}>
                                             Nenhuma missão registrada em Minhas Missões ainda.
-                                            Marque a opção "Registrar em Minhas Missões" ao
-                                            salvar uma missão.
+                                            Marque a opção "Registrar em Minhas Missões" ao salvar
+                                            uma missão.
                                         </Text>
                                     ) : (
                                         <>
-                                            {myMissionGroups.map(group => (
+                                            {myMissionGroups.map((group) => (
                                                 <YearAccordion
                                                     key={group.year}
                                                     year={group.year}
                                                     count={group.missions.length}
                                                     summary={`Total recebido: R$ ${formatCurrency(
-                                                        calculateMyMissionsTotal(group.missions)
+                                                        calculateMyMissionsTotal(group.missions),
                                                     )}`}
                                                     expanded={isYearExpanded('my', group.year)}
                                                     onToggle={() => toggleYear('my', group.year)}
                                                 >
-                                                    {group.missions.map(mission => (
+                                                    {group.missions.map((mission) => (
                                                         <MyMissionCard
                                                             key={mission.id}
                                                             mission={mission}
@@ -181,8 +175,7 @@ export function MissionsScreen() {
                                             styles.sectionSubtitleToggle,
                                         ]}
                                     >
-                                        Visão completa dos gastos com todos os grupos e
-                                        militares.
+                                        Visão completa dos gastos com todos os grupos e militares.
                                     </Text>
                                 </View>
                                 <Text style={styles.sectionToggleIcon}>
@@ -192,7 +185,7 @@ export function MissionsScreen() {
 
                             {allMissionsExpanded && (
                                 <View style={styles.sectionContent}>
-                                    {allMissionGroups.map(group => (
+                                    {allMissionGroups.map((group) => (
                                         <YearAccordion
                                             key={group.year}
                                             year={group.year}
@@ -200,7 +193,7 @@ export function MissionsScreen() {
                                             expanded={isYearExpanded('all', group.year)}
                                             onToggle={() => toggleYear('all', group.year)}
                                         >
-                                            {group.missions.map(mission => (
+                                            {group.missions.map((mission) => (
                                                 <MissionCard
                                                     key={mission.id}
                                                     mission={mission}

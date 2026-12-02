@@ -10,6 +10,7 @@ import { DecreesScreen } from '../screens/DecreesScreen';
 import { HelpScreen } from '../screens/HelpScreen';
 import { Header } from '../components/Header';
 import { Colors } from '../constants/colors';
+import { useMission } from '../context/MissionContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { MainTabParamList, RootStackParamList } from './types';
 
@@ -23,6 +24,13 @@ function MainScreen() {
             <TabNavigator />
         </View>
     );
+}
+
+// Remounting on calculatorRevision resets the calculator form when a mission
+// is edited, imported or cleared, without synchronizing state in an effect.
+function CalculatorTab() {
+    const { calculatorRevision } = useMission();
+    return <CalculatorScreen key={calculatorRevision} />;
 }
 
 function TabNavigator() {
@@ -50,7 +58,7 @@ function TabNavigator() {
         >
             <Tab.Screen
                 name="Cálculo"
-                component={CalculatorScreen}
+                component={CalculatorTab}
                 options={{
                     tabBarLabel: 'Cálculo',
                     tabBarAccessibilityLabel: 'Aba de cálculo de diárias',
@@ -105,7 +113,7 @@ export function AppNavigator() {
                 component={HelpScreen}
                 options={{
                     headerShown: false,
-                    presentation: 'card'
+                    presentation: 'card',
                 }}
             />
         </Stack.Navigator>
@@ -121,11 +129,7 @@ function TabIcon({ name, color, size }: { name: string; color: string; size: num
         book: '📖',
     };
 
-    return (
-        <Text style={{ fontSize: size, color }}>
-            {icons[name] || '•'}
-        </Text>
-    );
+    return <Text style={{ fontSize: size, color }}>{icons[name] || '•'}</Text>;
 }
 
 const styles = StyleSheet.create({

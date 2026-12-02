@@ -1,12 +1,6 @@
 // Tables Screen
 import React, { useState } from 'react';
-import {
-    View,
-    Text,
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-} from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { useData } from '../context/DataContext';
 import { DataStatusBanner } from '../components/DataStatusBanner';
 import { Colors } from '../constants/colors';
@@ -91,7 +85,7 @@ export function TablesScreen() {
                                 Grupo / Descrição
                             </Text>
                         </View>
-                        {localidadeKeys.map(loc => (
+                        {localidadeKeys.map((loc) => (
                             <View key={loc} style={[styles.diariasHeaderCell, styles.valueColumn]}>
                                 <Text style={styles.diariasHeaderText} numberOfLines={3}>
                                     {cadrimilData.localidades[loc]}
@@ -115,10 +109,13 @@ export function TablesScreen() {
                                     {cadrimilData.grupos[grupo]}
                                 </Text>
                             </View>
-                            {localidadeKeys.map(loc => {
+                            {localidadeKeys.map((loc) => {
                                 const valor = cadrimilData.diarias[grupo]?.[loc];
                                 return (
-                                    <Text key={loc} style={[styles.diariasCell, styles.valueColumn]}>
+                                    <Text
+                                        key={loc}
+                                        style={[styles.diariasCell, styles.valueColumn]}
+                                    >
                                         {typeof valor === 'number' ? formatCurrency(valor) : 'N/D'}
                                     </Text>
                                 );
@@ -130,9 +127,7 @@ export function TablesScreen() {
                 {/* AED */}
                 <View style={styles.aedContainer}>
                     <Text style={styles.aedTitle}>{cadrimilData.aed.title}</Text>
-                    <Text style={styles.aedValue}>
-                        R$ {formatCurrency(cadrimilData.aed.value)}
-                    </Text>
+                    <Text style={styles.aedValue}>R$ {formatCurrency(cadrimilData.aed.value)}</Text>
                     <Text style={styles.aedSubtext}>Valor por militar</Text>
                 </View>
             </View>

@@ -20,8 +20,8 @@ export function MissionCard({ mission, onEdit, onDelete }: MissionCardProps) {
             // Normalize string to remove accents (NFD decomposes characters, e.g., 'ç' becomes 'c' + '¸')
             // Then remove the diacritical marks
             const normalizedName = mission.nomeMissao
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "");
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
 
             const fileName = `${normalizedName.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.cmil`;
             const directory = FileSystem.cacheDirectory || FileSystem.documentDirectory;
@@ -34,14 +34,14 @@ export function MissionCard({ mission, onEdit, onDelete }: MissionCardProps) {
             const fileUri = directory + fileName;
             await FileSystem.writeAsStringAsync(
                 fileUri,
-                JSON.stringify(serializeMissionDates(mission), null, 2)
+                JSON.stringify(serializeMissionDates(mission), null, 2),
             );
 
             if (await Sharing.isAvailableAsync()) {
                 await Sharing.shareAsync(fileUri, {
                     mimeType: 'application/json',
                     dialogTitle: `Compartilhar ${mission.nomeMissao}`,
-                    UTI: 'com.mabesi.cadrimil.mission' // Custom UTI for iOS if needed, or stick to public.json but with .cmil
+                    UTI: 'com.mabesi.cadrimil.mission', // Custom UTI for iOS if needed, or stick to public.json but with .cmil
                 });
             } else {
                 Alert.alert('Erro', 'Compartilhamento não disponível neste dispositivo');
@@ -67,10 +67,12 @@ export function MissionCard({ mission, onEdit, onDelete }: MissionCardProps) {
                     </View>
                     <View style={styles.infoItem}>
                         <Text style={styles.infoLabel}>AED Incluído:</Text>
-                        <Text style={[
-                            styles.infoValue,
-                            mission.incluirAED ? styles.aedYes : styles.aedNo
-                        ]}>
+                        <Text
+                            style={[
+                                styles.infoValue,
+                                mission.incluirAED ? styles.aedYes : styles.aedNo,
+                            ]}
+                        >
                             {mission.incluirAED ? 'Sim' : 'Não'}
                         </Text>
                     </View>
@@ -78,9 +80,7 @@ export function MissionCard({ mission, onEdit, onDelete }: MissionCardProps) {
 
                 <View style={styles.totalContainer}>
                     <Text style={styles.totalLabel}>Total:</Text>
-                    <Text style={styles.totalValue}>
-                        R$ {formatCurrency(mission.valorTotal)}
-                    </Text>
+                    <Text style={styles.totalValue}>R$ {formatCurrency(mission.valorTotal)}</Text>
                 </View>
             </View>
 

@@ -19,7 +19,7 @@ function makePeriod(dataInicio: Date, dataFim = dataInicio, id = 'period-1'): Pe
 function makeMission(
     id: string,
     periods: Period[],
-    dataCriacao = '2020-01-01T00:00:00.000Z'
+    dataCriacao = '2020-01-01T00:00:00.000Z',
 ): Mission {
     return {
         id,
@@ -51,11 +51,11 @@ describe('getMissionStartDate', () => {
         const mission = makeMission(
             '1',
             [makePeriod(new Date('invalid'))],
-            '2023-04-02T00:00:00.000Z'
+            '2023-04-02T00:00:00.000Z',
         );
 
         expect(getMissionStartDate(mission).getTime()).toBe(
-            new Date('2023-04-02T00:00:00.000Z').getTime()
+            new Date('2023-04-02T00:00:00.000Z').getTime(),
         );
     });
 });
@@ -70,9 +70,9 @@ describe('groupMissionsByYear', () => {
 
         const groups = groupMissionsByYear(missions);
 
-        expect(groups.map(group => group.year)).toEqual([2024, 2025]);
-        expect(groups[0].missions.map(mission => mission.id)).toEqual(['2024']);
-        expect(groups[1].missions.map(mission => mission.id)).toEqual([
+        expect(groups.map((group) => group.year)).toEqual([2024, 2025]);
+        expect(groups[0].missions.map((mission) => mission.id)).toEqual(['2024']);
+        expect(groups[1].missions.map((mission) => mission.id)).toEqual([
             'early-2025',
             'late-2025',
         ]);

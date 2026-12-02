@@ -1,0 +1,11 @@
+node_modules/
+android/
+ios/
+.expo/
+dist/
+package-lock.json
+assets/
+docs/
+README.md
+PRIVACY_POLICY.html
+LICENSE

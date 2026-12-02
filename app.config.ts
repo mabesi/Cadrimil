@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- optional ad config files must be loaded defensively */
 import { ExpoConfig, ConfigContext } from 'expo/config';
 
 interface AdMobConfig {
@@ -37,7 +38,7 @@ function loadLocalAdConfig(): AdMobConfig {
         return require('./adConfig.example') as AdMobConfig;
     } catch (error) {
         throw new Error(
-            `Não foi possível carregar adConfig.js nem adConfig.example.js: ${String(error)}`
+            `Não foi possível carregar adConfig.js nem adConfig.example.js: ${String(error)}`,
         );
     }
 }
@@ -46,8 +47,7 @@ const localAdConfig = loadLocalAdConfig();
 
 const androidAppId =
     readEnv('ADMOB_ANDROID_APP_ID') ?? localAdConfig.androidAppId ?? TEST_ADMOB_IDS.androidAppId;
-const iosAppId =
-    readEnv('ADMOB_IOS_APP_ID') ?? localAdConfig.iosAppId ?? TEST_ADMOB_IDS.iosAppId;
+const iosAppId = readEnv('ADMOB_IOS_APP_ID') ?? localAdConfig.iosAppId ?? TEST_ADMOB_IDS.iosAppId;
 const androidAdUnitId =
     readEnv('ADMOB_ANDROID_REWARDED_UNIT_ID') ??
     localAdConfig.androidAdUnitId ??
@@ -82,14 +82,14 @@ function validateProductionAdMobConfig(): void {
         invalidFormat ||= !AD_UNIT_ID_PATTERN.test(iosAdUnitId);
     }
 
-    const usesTestIds = ids.some(id => Object.values(TEST_ADMOB_IDS).includes(id));
+    const usesTestIds = ids.some((id) => Object.values(TEST_ADMOB_IDS).includes(id));
 
     if (usesTestIds || invalidFormat) {
         throw new Error(
             'AdMob: o build de produção não pode usar IDs de teste/exemplo. ' +
-            'Configure ADMOB_ANDROID_APP_ID, ADMOB_IOS_APP_ID, ' +
-            'ADMOB_ANDROID_REWARDED_UNIT_ID e ADMOB_IOS_REWARDED_UNIT_ID ' +
-            'no ambiente "production" do EAS (eas env:set) ou no arquivo adConfig.js.'
+                'Configure ADMOB_ANDROID_APP_ID, ADMOB_IOS_APP_ID, ' +
+                'ADMOB_ANDROID_REWARDED_UNIT_ID e ADMOB_IOS_REWARDED_UNIT_ID ' +
+                'no ambiente "production" do EAS (eas env:set) ou no arquivo adConfig.js.',
         );
     }
 }

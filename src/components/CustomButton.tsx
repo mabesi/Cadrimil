@@ -22,18 +22,9 @@ export function CustomButton({
     style,
     accessibilityLabel,
 }: CustomButtonProps) {
+    const buttonStyle = [styles.button, styles[variant], disabled && styles.disabled, style];
 
-    const buttonStyle = [
-        styles.button,
-        styles[variant],
-        disabled && styles.disabled,
-        style,
-    ];
-
-    const textStyle = [
-        styles.text,
-        variant === 'outline' && styles.textOutline,
-    ];
+    const textStyle = [styles.text, variant === 'outline' && styles.textOutline];
 
     return (
         <TouchableOpacity

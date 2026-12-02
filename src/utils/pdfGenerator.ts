@@ -2,45 +2,45 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
-import { Mission, CadrimilData, Period } from '../types';
+import { Mission, CadrimilData } from '../types';
 import { DateHelpers } from './dateHelpers';
 import { calcularDiarias, getPeriodValorUnitario } from './calculations';
 import { formatCurrency } from './formatters';
 
 function formatMetaDate(value: string | undefined): string | null {
-  if (!value) return null;
+    if (!value) return null;
 
-  const parsed = DateHelpers.parseISO(value);
-  if (Number.isNaN(parsed.getTime())) return null;
+    const parsed = DateHelpers.parseISO(value);
+    if (Number.isNaN(parsed.getTime())) return null;
 
-  return DateHelpers.format(parsed, 'dd/MM/yyyy');
+    return DateHelpers.format(parsed, 'dd/MM/yyyy');
 }
 
 function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    return value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 /**
  * Generate HTML content for PDF
  */
 function generateMissionHTML(mission: Mission, data: CadrimilData): string {
-  let periodosHTML = '';
+    let periodosHTML = '';
 
-  mission.periodos.forEach((period, index) => {
-    const numDiarias = calcularDiarias(
-      period.dataInicio,
-      period.dataFim,
-      period.contarUltimoDiaInteiro
-    );
-    const valorUnitario = getPeriodValorUnitario(period, data);
-    const custoPeriodo = numDiarias * valorUnitario * period.quantidadeMilitares;
+    mission.periodos.forEach((period, index) => {
+        const numDiarias = calcularDiarias(
+            period.dataInicio,
+            period.dataFim,
+            period.contarUltimoDiaInteiro,
+        );
+        const valorUnitario = getPeriodValorUnitario(period, data);
+        const custoPeriodo = numDiarias * valorUnitario * period.quantidadeMilitares;
 
-    periodosHTML += `
+        periodosHTML += `
       <tr style="border-bottom: 1px solid #e0e0e0;">
         <td style="padding: 10px;">${index + 1}</td>
         <td style="padding: 10px; max-width: 150px; word-wrap: break-word;">${escapeHtml(period.grupo)} - ${escapeHtml(data.grupos[period.grupo] ?? period.grupo)}</td>
@@ -54,22 +54,22 @@ function generateMissionHTML(mission: Mission, data: CadrimilData): string {
         <td style="padding: 10px;">R$ ${formatCurrency(custoPeriodo)}</td>
       </tr>
     `;
-  });
+    });
 
-  const totalMilitares = mission.periodos.reduce((sum, p) => sum + p.quantidadeMilitares, 0);
-  const aedValue = typeof mission.aedValue === 'number' ? mission.aedValue : data.aed.value;
-  const aedTotal = mission.incluirAED ? aedValue * totalMilitares : 0;
+    const totalMilitares = mission.periodos.reduce((sum, p) => sum + p.quantidadeMilitares, 0);
+    const aedValue = typeof mission.aedValue === 'number' ? mission.aedValue : data.aed.value;
+    const aedTotal = mission.incluirAED ? aedValue * totalMilitares : 0;
 
-  const tabelaMeta = mission.tabelaMeta ?? data.meta;
-  const validFrom = formatMetaDate(tabelaMeta.validFrom);
-  const updatedAt = formatMetaDate(tabelaMeta.updatedAt);
-  const dataValidity = validFrom
-    ? `Tabela de valores com vigência desde ${validFrom}.`
-    : updatedAt
-      ? `Tabela de valores atualizada em ${updatedAt}.`
-      : '';
+    const tabelaMeta = mission.tabelaMeta ?? data.meta;
+    const validFrom = formatMetaDate(tabelaMeta.validFrom);
+    const updatedAt = formatMetaDate(tabelaMeta.updatedAt);
+    const dataValidity = validFrom
+        ? `Tabela de valores com vigência desde ${validFrom}.`
+        : updatedAt
+          ? `Tabela de valores atualizada em ${updatedAt}.`
+          : '';
 
-  return `
+    return `
     <!DOCTYPE html>
     <html>
       <head>
@@ -172,13 +172,17 @@ function generateMissionHTML(mission: Mission, data: CadrimilData): string {
           </tbody>
         </table>
         
-        ${mission.incluirAED ? `
+        ${
+            mission.incluirAED
+                ? `
           <div style="background-color: #fff3cd; border: 1px solid #ffc107; padding: 10px; margin-bottom: 20px;">
             <strong>Adicional de Embarque e Desembarque (AED):</strong> 
             R$ ${formatCurrency(aedTotal)} 
             (${totalMilitares} militares × R$ ${formatCurrency(aedValue)})
           </div>
-        ` : ''}
+        `
+                : ''
+        }
         
         <div class="total-box">
           <h3>VALOR TOTAL CALCULADO</h3>
@@ -188,7 +192,7 @@ function generateMissionHTML(mission: Mission, data: CadrimilData): string {
         <div class="footer">
           ${dataValidity ? `<p>${dataValidity}</p>` : ''}
           <p><strong>Referências Legais:</strong></p>
-          ${mission.decretosReferencia.map(d => `<p>• ${escapeHtml(d.decree)}, de ${escapeHtml(d.date)}</p>`).join('')}
+          ${mission.decretosReferencia.map((d) => `<p>• ${escapeHtml(d.decree)}, de ${escapeHtml(d.date)}</p>`).join('')}
           <p style="margin-top: 15px;">Relatório gerado pelo aplicativo Cadrimil</p>
         </div>
       </body>
@@ -200,45 +204,46 @@ function generateMissionHTML(mission: Mission, data: CadrimilData): string {
  * Generate and export PDF
  */
 export async function exportPDF(mission: Mission, data: CadrimilData): Promise<void> {
-  try {
-    const html = generateMissionHTML(mission, data);
+    try {
+        const html = generateMissionHTML(mission, data);
 
-    const { uri } = await Print.printToFileAsync({ html });
+        const { uri } = await Print.printToFileAsync({ html });
 
-    const canShare = await Sharing.isAvailableAsync();
-    if (canShare) {
-      // Sanitize mission name for filename (remove special characters)
-      // Sanitize mission name for filename (remove special characters)
-      const normalizedName = mission.nomeMissao
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
+        const canShare = await Sharing.isAvailableAsync();
+        if (canShare) {
+            // Sanitize mission name for filename (remove special characters)
+            // Sanitize mission name for filename (remove special characters)
+            const normalizedName = mission.nomeMissao
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
 
-      const sanitizedName = normalizedName
-        .trim() // Trim whitespace first
-        .replace(/[^a-zA-Z0-9\s]/g, '')
-        .replace(/\s+/g, '_')
-        .replace(/_+$/, '') // Remove trailing underscores again just in case
-        .substring(0, 50) || 'Relatorio';
+            const sanitizedName =
+                normalizedName
+                    .trim() // Trim whitespace first
+                    .replace(/[^a-zA-Z0-9\s]/g, '')
+                    .replace(/\s+/g, '_')
+                    .replace(/_+$/, '') // Remove trailing underscores again just in case
+                    .substring(0, 50) || 'Relatorio';
 
-      // Copy file with custom name
-      const newUri = `${FileSystem.cacheDirectory}${sanitizedName}.pdf`;
-      await FileSystem.copyAsync({
-        from: uri,
-        to: newUri,
-      });
+            // Copy file with custom name
+            const newUri = `${FileSystem.cacheDirectory}${sanitizedName}.pdf`;
+            await FileSystem.copyAsync({
+                from: uri,
+                to: newUri,
+            });
 
-      await Sharing.shareAsync(newUri, {
-        mimeType: 'application/pdf',
-        dialogTitle: `Relatório - ${mission.nomeMissao}`,
-        UTI: 'com.adobe.pdf',
-      });
-    } else {
-      console.log('Sharing is not available on this device');
-      // On some platforms, we might just want to print
-      await Print.printAsync({ html });
+            await Sharing.shareAsync(newUri, {
+                mimeType: 'application/pdf',
+                dialogTitle: `Relatório - ${mission.nomeMissao}`,
+                UTI: 'com.adobe.pdf',
+            });
+        } else {
+            console.log('Sharing is not available on this device');
+            // On some platforms, we might just want to print
+            await Print.printAsync({ html });
+        }
+    } catch (error) {
+        console.error('Error generating PDF:', error);
+        throw new Error('Erro ao gerar PDF');
     }
-  } catch (error) {
-    console.error('Error generating PDF:', error);
-    throw new Error('Erro ao gerar PDF');
-  }
 }
