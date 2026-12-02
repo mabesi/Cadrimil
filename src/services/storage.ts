@@ -9,6 +9,8 @@ const MISSIONS_KEY = 'cadrimil_missions';
 
 export const MISSIONS_STORAGE_KEY = MISSIONS_KEY;
 
+export const MISSIONS_CORRUPTED_BACKUP_KEY = 'cadrimil_missions_corrupted_backup';
+
 /**
  * Version of the locally stored missions payload.
  * v1: bare array of serialized missions (legacy, unversioned).
@@ -46,6 +48,22 @@ function withStorageLock<T>(operation: () => Promise<T>): Promise<T> {
         () => undefined,
     );
     return run;
+}
+
+/**
+ * Keeps the unreadable payload under a separate key so a future build (or a
+ * manual recovery) can still inspect it. Writes to the missions key stay
+ * blocked while the payload is corrupted.
+ */
+async function quarantineCorruptedPayload(raw: string, reason: string): Promise<void> {
+    try {
+        await AsyncStorage.setItem(
+            MISSIONS_CORRUPTED_BACKUP_KEY,
+            JSON.stringify({ savedAt: new Date().toISOString(), reason, payload: raw }),
+        );
+    } catch (error) {
+        console.error('Could not quarantine corrupted missions payload:', error);
+    }
 }
 
 function isRecord(value: unknown): value is UnknownRecord {
@@ -190,6 +208,7 @@ async function readMissions(): Promise<ParsedMissions> {
         parsed = JSON.parse(raw);
     } catch (error) {
         console.error('Corrupted missions JSON:', error);
+        await quarantineCorruptedPayload(raw, 'invalid_json');
         return { missions: [], corrupted: true, needsRewrite: false };
     }
 
@@ -197,6 +216,7 @@ async function readMissions(): Promise<ParsedMissions> {
 
     if (payload.corrupted) {
         console.error('Corrupted missions payload');
+        await quarantineCorruptedPayload(raw, 'invalid_payload');
         return { missions: [], corrupted: true, needsRewrite: false };
     }
 
@@ -213,6 +233,7 @@ async function readMissions(): Promise<ParsedMissions> {
         };
     } catch (error) {
         console.error('Corrupted missions payload:', error);
+        await quarantineCorruptedPayload(raw, 'invalid_mission');
         return { missions: [], corrupted: true, needsRewrite: false };
     }
 }

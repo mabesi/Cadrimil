@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Mission } from '../../types';
 import { serializeMissionDates } from '../../utils/missionSerialization';
 import {
+    MISSIONS_CORRUPTED_BACKUP_KEY,
     MISSIONS_SCHEMA_VERSION,
     MISSIONS_STORAGE_KEY,
     deleteMission,
@@ -191,11 +192,18 @@ describe('loadMissionsWithStatus', () => {
         storage.set(MISSIONS_STORAGE_KEY, '{not-json');
         expect(await loadMissionsWithStatus()).toEqual({ missions: [], corrupted: true });
 
+        const jsonBackup = JSON.parse(storage.get(MISSIONS_CORRUPTED_BACKUP_KEY) ?? '{}');
+        expect(jsonBackup.reason).toBe('invalid_json');
+        expect(jsonBackup.payload).toBe('{not-json');
+
         storage.set(
             MISSIONS_STORAGE_KEY,
             JSON.stringify([{ ...serializeMissionDates(createMission()), periodos: [{}] }]),
         );
         expect(await loadMissionsWithStatus()).toEqual({ missions: [], corrupted: true });
+
+        const missionBackup = JSON.parse(storage.get(MISSIONS_CORRUPTED_BACKUP_KEY) ?? '{}');
+        expect(missionBackup.reason).toBe('invalid_mission');
     });
 });
 
