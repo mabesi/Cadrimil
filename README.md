@@ -35,7 +35,9 @@
 - **Expo Document Picker** (~58.0.5) e **Expo File System** (~58.0.14) - Importação e exportação de arquivos
 - **Expo Linear Gradient** (~58.0.4) - Estilização visual
 
-> `prop-types` é mantido como dependência direta porque `react-native-picker-select` o importa em runtime, embora não o declare no próprio `package.json`.
+> `prop-types` é mantido como dependência direta porque `react-native-picker-select` o importa em runtime, embora não o declare no próprio `package.json`. Pelo mesmo motivo, `@react-native-picker/picker` permanece como peer dependency do picker.
+>
+> `expo-system-ui` é usado apenas para aplicar `userInterfaceStyle` no Android; não há import direto no código.
 
 ## 📋 Pré-requisitos
 
