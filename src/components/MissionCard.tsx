@@ -3,10 +3,11 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
+import Constants from 'expo-constants';
 import { Mission } from '../types';
 import { Colors } from '../constants/colors';
 import { formatCurrency } from '../utils/formatters';
-import { serializeMissionDates } from '../utils/missionSerialization';
+import { serializeMissionFileContent } from '../utils/missionSerialization';
 
 interface MissionCardProps {
     mission: Mission;
@@ -34,7 +35,7 @@ export function MissionCard({ mission, onEdit, onDelete }: MissionCardProps) {
             const fileUri = directory + fileName;
             await FileSystem.writeAsStringAsync(
                 fileUri,
-                JSON.stringify(serializeMissionDates(mission), null, 2),
+                serializeMissionFileContent(mission, Constants.expoConfig?.version ?? 'unknown'),
             );
 
             if (await Sharing.isAvailableAsync()) {

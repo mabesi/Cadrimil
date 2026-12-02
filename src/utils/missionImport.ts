@@ -3,8 +3,11 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { Mission } from '../types';
 import { DateHelpers } from './dateHelpers';
 import { createId } from './id';
+import { MISSION_FILE_FORMAT, MISSION_FILE_SCHEMA_VERSION } from './missionSerialization';
 
 export type MissionImportResult = { ok: true; mission: Mission } | { ok: false; error: string };
+
+type UnwrappedMissionFile = { ok: true; value: unknown } | { ok: false; error: string };
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -161,7 +164,47 @@ export function parseMissionFileContent(content: string): MissionImportResult {
         return invalid('O arquivo não contém um JSON válido.');
     }
 
-    return validateMissionObject(parsed);
+    const unwrapped = unwrapMissionFile(parsed);
+
+    if (!unwrapped.ok) {
+        return invalid(unwrapped.error);
+    }
+
+    return validateMissionObject(unwrapped.value);
+}
+
+/**
+ * Accepts the versioned envelope and the legacy bare mission object. Unknown
+ * formats and payloads from newer app versions are rejected instead of being
+ * interpreted with potentially wrong assumptions.
+ */
+function unwrapMissionFile(parsed: unknown): UnwrappedMissionFile {
+    if (!isRecord(parsed) || !('format' in parsed)) {
+        return { ok: true, value: parsed };
+    }
+
+    if (parsed.format !== MISSION_FILE_FORMAT) {
+        return { ok: false, error: 'Formato de arquivo não reconhecido.' };
+    }
+
+    const version = parsed.schemaVersion;
+
+    if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+        return { ok: false, error: 'Versão do arquivo de missão inválida.' };
+    }
+
+    if (version > MISSION_FILE_SCHEMA_VERSION) {
+        return {
+            ok: false,
+            error: 'Arquivo criado por uma versão mais nova do aplicativo. Atualize o Cadrimil para importar.',
+        };
+    }
+
+    if (!isRecord(parsed.data)) {
+        return { ok: false, error: 'O arquivo não contém uma missão válida.' };
+    }
+
+    return { ok: true, value: parsed.data };
 }
 
 /**

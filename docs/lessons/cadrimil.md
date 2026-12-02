@@ -57,7 +57,7 @@ Cada lição recebe uma classificação:
 | L-018 | Funcionamento offline e cache | `ADAPT` | Adotado |
 | L-019 | Estados de erro, carregamento e vazio | `BASE` | Parcial |
 | L-020 | Segurança de importação, exportação e HTML | `BASE` | Parcial |
-| L-021 | Versionamento de schema e migração de dados | `BASE` | Parcial |
+| L-021 | Versionamento de schema e migração de dados | `BASE` | Adotado |
 | L-022 | Acessibilidade e testIDs | `BASE` | Parcial |
 | L-023 | Safe area, teclado e layout por plataforma | `BASE` | Parcial |
 | L-024 | Observabilidade e relatórios de erro | `ADAPT` | Pendente |
@@ -92,7 +92,7 @@ Cada lição recebe uma classificação:
 
 - **Sem testes de integração/E2E**: lint e format check foram adotados (ESLint + Prettier); ainda faltam testes de integração e E2E.
 - **Atualização offline ainda básica**: há fallback, timeout, retry e cache monotônico, mas falta sincronização em background e teste automatizado do fluxo.
-- **Versionamento de schema incompleto**: o JSON remoto é validado com `schemaVersion` exato; as missões salvas ainda não têm versão nem migração.
+- **Versionamento de schema em evolução**: o JSON remoto é validado com `schemaVersion` exato; o storage local usa envelope v2 com migração do formato legado; o `.cmil` usa envelope v1 com leitura retrocompatível.
 - **Strings em português hardcoded**: não há i18n.
 - **Sem observabilidade**: não há crash reporting, analytics ou logs estruturados.
 - **Dívidas de tipagem restantes**: casts de normalização de dados legados e uso de `expo-file-system/legacy`.
@@ -159,9 +159,9 @@ Cada lição recebe uma classificação:
   - **Prevenção**: persistir o último payload válido, exibir dados em cache e indicar “dados podem estar desatualizados”. Hoje há fallback em três camadas e cache monotônico.
   - **Tag**: `ADAPT`.
 
-- **`schemaVersion` ausente nas missões salvas** (o JSON remoto já possui).
-  - **Impacto**: mudanças futuras de formato quebram dados antigos.
-  - **Prevenção**: incluir `schemaVersion`, `updatedAt` e migrações explícitas também no storage local.
+- **`schemaVersion` ausente nas missões salvas e nos arquivos `.cmil`** (corrigido em Dez/2026).
+  - **Impacto**: mudanças futuras de formato quebrariam dados antigos e arquivos exportados.
+  - **Prevenção**: o storage local usa envelope v2 (`schemaVersion` + `updatedAt`) e migra o array legado na primeira leitura; o `.cmil` usa envelope v1 (`format` + `schemaVersion` + `exportedAt` + `appVersion`) e a importação aceita arquivos antigos sem envelope. Payloads de versões futuras são recusados sem sobrescrever dados.
   - **Tag**: `BASE`.
 
 - **Importação validava apenas `periodos` como array** (corrigido).
@@ -345,9 +345,9 @@ Cada lição recebe uma classificação:
   - **Prevenção**: `AdsConsent.gatherConsent` antes de carregar anúncios em produção, com acesso às opções de privacidade.
   - **Tag**: `BASE`.
 
-- **Sem `schemaVersion`/migração para dados locais**.
+- **Sem `schemaVersion`/migração para dados locais** (corrigido em Dez/2026).
   - **Impacto**: atualização futura pode invalidar missões salvas.
-  - **Prevenção**: versão no storage + migrações testadas. O JSON remoto já usa `schemaVersion` exato; o storage local ainda não.
+  - **Prevenção**: versão no storage + migrações testadas. O JSON remoto usa `schemaVersion` exato; o storage local usa envelope v2 com migração automática do formato legado e recusa gravações de versões futuras.
   - **Tag**: `BASE`.
 
 ### 3.6 Rodada de endurecimento (Nov/2026)
@@ -363,8 +363,8 @@ Cada lição recebe uma classificação:
   - **Tag**: `BASE`.
 
 - **Importação/exportação endurecidas** (`L-029`).
-  - **Decisão**: formato `.cmil` com datas `yyyy-MM-dd`, validação de JSON/datas/IDs, confirmação antes de substituir cálculo, deep link `file://` restrito a `.cmil` e `content://` validado por conteúdo.
-  - **Efeito**: round-trip portável e menor risco de estado inválido.
+  - **Decisão**: formato `.cmil` com datas `yyyy-MM-dd`, validação de JSON/datas/IDs, confirmação antes de substituir cálculo, deep link `file://` restrito a `.cmil` e `content://` validado por conteúdo. Desde Dez/2026 o arquivo usa envelope `format`/`schemaVersion`/`exportedAt`/`appVersion` e a importação continua aceitando missões antigas sem envelope.
+  - **Efeito**: round-trip portável, evolução de formato segura e menor risco de estado inválido.
   - **Tag**: `BASE`.
 
 - **AdMob por ambiente** (`L-030`).
@@ -492,16 +492,16 @@ Cada lição recebe uma classificação:
 **O que é**: exportar/importar uma entidade como arquivo e abrir o arquivo diretamente no app.
 
 **No Cadrimil**:
-- Exportação `.cmil` com JSON interno via `FileSystem` + `Sharing`; datas dos períodos em `yyyy-MM-dd`.
-- `src/utils/missionSerialization.ts` centraliza a serialização usada pelo storage e pela exportação.
-- `src/utils/missionImport.ts` centraliza leitura, validação e normalização; aceita JSON e legado.
+- Exportação `.cmil` com envelope versionado via `FileSystem` + `Sharing`; datas dos períodos em `yyyy-MM-dd`.
+- `src/utils/missionSerialization.ts` centraliza a serialização usada pelo storage e pela exportação, incluindo `serializeMissionFileContent`.
+- `src/utils/missionImport.ts` centraliza leitura, validação, desempacotamento do envelope e normalização; aceita envelope atual e missão legada sem envelope.
 - `DocumentPicker` aceita `application/json`, `application/octet-stream` e `text/plain` no Android; no iOS usa seletor amplo.
 - Deep link de arquivo: `file://` só para `.cmil`; `content://` é copiado para cache, validado e removido.
 - A navegação ignora URLs de arquivo para não competir com o handler de importação.
 - Confirmação antes de substituir um cálculo em andamento.
 
 **Como generalizar**:
-- Criar um envelope:
+- Envelope adotado:
 ```json
 {
   "format": "cadrimil.mission",
@@ -520,7 +520,7 @@ Cada lição recebe uma classificação:
 - `DocumentPicker` com apenas `application/json` pode não listar `.cmil`; incluir tipos alternativos.
 - Deep link que aceita qualquer `file://`/`content://` é amplo demais; validar extensão e conteúdo.
 - Exportar dados sensíveis exige aviso ao usuário.
-- O `.cmil` atual ainda não usa envelope versionado; avaliar `format`/`schemaVersion`/`appVersion` em versão futura.
+- Recusar explicitamente arquivos de versões futuras em vez de tentar interpretá-los.
 
 **Tag**: `ADAPT`.
 
@@ -796,7 +796,7 @@ PDF
 - Teste manual no emulador/dispositivo.
 - Sem testes de integração ou E2E.
 
-**Cobertura atual**: 21 testes em 4 arquivos, cobrindo cálculo de diárias, AED, valores históricos, validação do contrato, agrupamento por ano e formatação monetária. Ainda não há testes de storage, importação, PDF, API ou UI.
+**Cobertura atual**: 44 testes em 6 arquivos, cobrindo cálculo de diárias, AED, valores históricos, validação do contrato, agrupamento por ano, formatação monetária, storage versionado (migração, corrupção e CRUD) e importação/exportação `.cmil`. Ainda não há testes de PDF, API e UI.
 
 ### Pipeline recomendada
 
@@ -1011,9 +1011,9 @@ src/
 .github/workflows/       # CI
 ```
 
-### 11.5 Template de envelope para arquivos exportados
+### 11.5 Envelope de arquivos exportados
 
-> O `.cmil` atual exporta a missão diretamente, sem envelope. O formato abaixo é a recomendação para uma próxima versão do schema.
+> Adotado no `.cmil` desde Dez/2026. A importação continua aceitando missões antigas exportadas sem envelope.
 
 ```json
 {
@@ -1029,7 +1029,7 @@ src/
 
 ## 12. Próximos passos sugeridos
 
-1. Fechar dívidas do Cadrimil: testes de integração/E2E, `schemaVersion` do storage local, declaração iOS de `.cmil`, Data Safety/Nutrition Label e observabilidade.
+1. Fechar dívidas do Cadrimil: testes de integração/E2E restantes (PDF, API e UI), declaração iOS de `.cmil`, Data Safety/Nutrition Label e observabilidade.
 2. Consolidar este documento com os equivalentes de outros projetos.
 3. Marcar cada lição como `BASE`, `ADAPT` ou `SPEC`.
 4. Definir o conjunto mínimo `BASE` (regras, estrutura, comandos, CI, privacidade).
