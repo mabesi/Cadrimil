@@ -86,6 +86,8 @@ Se o crash reporting for adicionado no futuro, revisar esta seção (dados de di
 ## Checklist antes de enviar
 
 > **versionCode:** o EAS gerencia o valor no modo `remote` com `autoIncrement` no perfil `production`. O valor local `2` (igual ao último publicado) inicializa o remoto; o próximo build de produção será `3`. Não é necessário rodar `eas build:version:set` neste momento. Se o valor remoto já existir com outro número, use `eas build:version:set -p android` para alinhar.
+>
+> **Build local de loja:** exporte `CADRIMIL_STORE_BUILD=1` e `EAS_BUILD_PLATFORM=android` antes do `expo prebuild`. Sem isso, o build local é tratado como teste e não valida IDs de anúncio nem remove `SYSTEM_ALERT_WINDOW`.
 
 - [x] IDs reais do AdMob para Android em `adConfig.js`, incluído no archive do EAS. Variáveis `ADMOB_*` no EAS não estão configuradas; builds disparados pelo GitHub (sem o arquivo) precisam delas ou falharão na guarda de produção.
 - [x] `version` em `package.json` em `1.0.2`; `versionCode` remoto inicializado pelo valor local 2 (`autoIncrement` gera 3).

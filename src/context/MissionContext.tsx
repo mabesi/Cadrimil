@@ -13,7 +13,7 @@ import { Mission, Period, MissionState } from '../types';
 import {
     loadMissionsWithStatus,
     saveMission as saveMissionToStorage,
-    saveMissions,
+    updateMissions,
     deleteMission as deleteMissionFromStorage,
 } from '../services/storage';
 import { useData } from './DataContext';
@@ -73,7 +73,14 @@ export function MissionProvider({ children }: { children: ReactNode }) {
     const loadSavedMissions = useCallback(
         async (migrateSnapshots: boolean = true) => {
             const requestId = ++loadRequestIdRef.current;
-            const result = await loadMissionsWithStatus();
+
+            // Migrations run read→migrate→write inside the storage lock, so a
+            // concurrent save cannot be clobbered by a stale snapshot list.
+            const result = migrateSnapshots
+                ? await updateMissions((missions) =>
+                      migrateMissionSnapshots(missions, cadrimilData),
+                  )
+                : await loadMissionsWithStatus();
 
             // A newer load already started; its result is the source of truth.
             if (requestId !== loadRequestIdRef.current) return;
@@ -94,31 +101,8 @@ export function MissionProvider({ children }: { children: ReactNode }) {
                 return;
             }
 
-            const missions = result.missions;
-
-            const shouldMigrate = migrateSnapshots;
-
-            if (!shouldMigrate) {
-                setSavedMissions(
-                    [...missions].sort(
-                        (a, b) =>
-                            new Date(b.dataCriacao).getTime() - new Date(a.dataCriacao).getTime(),
-                    ),
-                );
-                return;
-            }
-
-            const { missions: normalized, changed } = migrateMissionSnapshots(
-                missions,
-                cadrimilData,
-            );
-
-            if (changed) {
-                await saveMissions(normalized);
-            }
-
             setSavedMissions(
-                [...normalized].sort(
+                [...result.missions].sort(
                     (a, b) => new Date(b.dataCriacao).getTime() - new Date(a.dataCriacao).getTime(),
                 ),
             );

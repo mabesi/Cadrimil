@@ -260,6 +260,31 @@ export async function loadMissionsWithStatus(): Promise<LoadedMissions> {
     return { missions: parsed.missions, corrupted: parsed.corrupted };
 }
 
+/**
+ * Runs a read-modify-write cycle under the storage lock. Use this for
+ * migrations/bulk updates so a concurrent save cannot be overwritten.
+ */
+export async function updateMissions(
+    mutator: (missions: Mission[]) => { missions: Mission[]; changed: boolean },
+): Promise<LoadedMissions> {
+    return withStorageLock(async () => {
+        const current = await readMissions();
+
+        if (current.corrupted) {
+            console.error('Refusing to update corrupted mission storage');
+            return { missions: [], corrupted: true };
+        }
+
+        const { missions, changed } = mutator(current.missions);
+
+        if (changed || current.needsRewrite) {
+            await writeMissions(missions);
+        }
+
+        return { missions, corrupted: false };
+    });
+}
+
 async function writeMissions(missions: Mission[]): Promise<boolean> {
     try {
         const envelope: StoredMissionsEnvelope = {

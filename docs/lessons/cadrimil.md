@@ -349,7 +349,7 @@ Cada lição recebe uma classificação:
   - **Tag**: `ADAPT`.
 
 - **Escrita concorrente, importação sem limite e links não confiáveis** (corrigido em Dez/2026).
-  - **Decisão**: operações de storage passaram a ser serializadas por fila; importação limita arquivo a 2 MB e 200 períodos (checando `content://` antes de copiar), confirma sempre antes de carregar na calculadora, exige `https:` em decretos, ignora chaves herdadas do protótipo em cálculos/PDF, preserva a primeira cópia de payload corrompido e não expõe detalhes técnicos no alerta de exportação.
+  - **Decisão**: operações de storage passaram a ser serializadas por fila (inclusive a migração read→migrate→write); importação limita arquivo a 2 MB e 200 períodos (checando `content://` antes de copiar), confirma sempre antes de carregar na calculadora, exige `https:` em decretos, ignora chaves herdadas do protótipo em cálculos/PDF, preserva a primeira cópia de payload corrompido e não expõe detalhes técnicos no alerta de exportação.
   - **Efeito**: evita perda de missão em saves simultâneos, abuso de memória por intents externas e abertura de esquemas arbitrários.
   - **Tag**: `BASE`.
 
@@ -820,7 +820,7 @@ PDF
 - Teste manual no emulador/dispositivo.
 - Sem testes de componentes de UI; E2E Android coberto com Maestro.
 
-**Cobertura atual**: 95 testes unitários/integração em 12 arquivos (cálculos, AED, valores históricos, migração de snapshots, datas, contrato, agrupamento, formatação, cache de API, configuração remota, storage versionado, importação/exportação `.cmil`, API e PDF) e 5 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão, Minhas Missões e Ajuda/anúncio de teste). Ainda não há testes de componentes de UI isolados.
+**Cobertura atual**: 98 testes unitários/integração em 12 arquivos (cálculos, AED, valores históricos, migração de snapshots, datas, contrato, agrupamento, formatação, cache de API, configuração remota, storage versionado, importação/exportação `.cmil`, API e PDF) e 5 fluxos E2E Android com Maestro (navegação, cálculo/AED/limpeza, salvar/excluir missão, Minhas Missões e Ajuda/anúncio de teste). Ainda não há testes de componentes de UI isolados.
 
 ### Pipeline recomendada
 

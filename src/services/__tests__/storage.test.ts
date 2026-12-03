@@ -10,6 +10,7 @@ import {
     loadMissionsWithStatus,
     saveMission,
     saveMissions,
+    updateMissions,
 } from '../storage';
 
 const { storage } = vi.hoisted(() => ({ storage: new Map<string, string>() }));
@@ -239,6 +240,24 @@ describe('writes', () => {
             saveMission(createMission({ id: 'mission-a', nomeMissao: 'Missão A' })),
             saveMission(createMission({ id: 'mission-b', nomeMissao: 'Missão B' })),
         ]);
+
+        const envelope = readStoredEnvelope();
+        expect(envelope.missions.map((mission) => mission.id).sort()).toEqual([
+            'mission-a',
+            'mission-b',
+        ]);
+    });
+
+    it('serializes a migration update with a concurrent save', async () => {
+        const [updated] = await Promise.all([
+            updateMissions((missions) => ({
+                missions: [...missions, createMission({ id: 'mission-a', nomeMissao: 'Missão A' })],
+                changed: true,
+            })),
+            saveMission(createMission({ id: 'mission-b', nomeMissao: 'Missão B' })),
+        ]);
+
+        expect(updated.corrupted).toBe(false);
 
         const envelope = readStoredEnvelope();
         expect(envelope.missions.map((mission) => mission.id).sort()).toEqual([

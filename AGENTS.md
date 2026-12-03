@@ -48,4 +48,4 @@ Correções automáticas: `npm run lint:fix` e `npm run format`. Verificação c
 
 ## Antes de release
 
-Ver `docs/store-release.md` e o checklist do README (AdMob real, versão/versionCode, build limpo, E2E, Data Safety, política publicada).
+Ver `docs/store-release.md` e o checklist do README (AdMob real, versão/versionCode, build limpo, E2E, Data Safety, política publicada). Builds de loja fora do EAS exigem `CADRIMIL_STORE_BUILD=1` e `EAS_BUILD_PLATFORM=android` antes do prebuild.

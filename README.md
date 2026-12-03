@@ -165,6 +165,8 @@ eas build --platform android --profile production
 # eas build --platform ios --profile production
 ```
 
+> Para um bundle de loja gerado localmente (fora do EAS), exporte `CADRIMIL_STORE_BUILD=1` **e** `EAS_BUILD_PLATFORM=android` antes do `expo prebuild`; isso ativa a validação de IDs reais e remove `SYSTEM_ALERT_WINDOW`. Builds de teste/E2E não usam essa flag.
+
 > O projeto já está vinculado a um projeto EAS em `app.config.ts`. Execute `eas login` antes dos builds na nuvem.
 >
 > Checklist de ficha, Data Safety e política de privacidade: [`docs/store-release.md`](./docs/store-release.md).

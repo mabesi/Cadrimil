@@ -53,7 +53,8 @@ function loadLocalAdConfig(): AdMobConfig {
 
 const localAdConfig = loadLocalAdConfig();
 
-const isProductionBuild = process.env.EAS_BUILD_PROFILE === 'production';
+const isStoreBuild =
+    process.env.EAS_BUILD_PROFILE === 'production' || process.env.CADRIMIL_STORE_BUILD === '1';
 
 const androidAppId =
     readEnv('EXPO_PUBLIC_ADMOB_ANDROID_APP_ID') ??
@@ -82,7 +83,7 @@ const iosAdUnitId =
     TEST_ADMOB_IDS.adUnitId;
 
 function validateProductionAdMobConfig(): void {
-    if (process.env.EAS_BUILD_PROFILE !== 'production') {
+    if (!isStoreBuild) {
         return;
     }
 
@@ -111,7 +112,8 @@ function validateProductionAdMobConfig(): void {
             'AdMob: o build de produção não pode usar IDs de teste/exemplo. ' +
                 'Configure EXPO_PUBLIC_ADMOB_ANDROID_APP_ID e EXPO_PUBLIC_ADMOB_REWARDED_ID ' +
                 '(ou ADMOB_ANDROID_APP_ID/ADMOB_ANDROID_REWARDED_UNIT_ID) no ambiente ' +
-                '"production" do EAS (eas env:set) ou no arquivo adConfig.js.',
+                '"production" do EAS (eas env:set) ou no arquivo adConfig.js. ' +
+                'Para builds de loja locais, exporte CADRIMIL_STORE_BUILD=1 antes do prebuild.',
         );
     }
 }
@@ -166,9 +168,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         allowBackup: false,
         // The dev client requests overlay permission for its floating menu.
         // Store builds do not need it and Play policy restricts its use.
-        ...(isProductionBuild
-            ? { blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'] }
-            : {}),
+        ...(isStoreBuild ? { blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'] } : {}),
         intentFilters: [
             {
                 action: 'VIEW',
