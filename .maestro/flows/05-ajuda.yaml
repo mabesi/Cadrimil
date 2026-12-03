@@ -12,10 +12,11 @@ name: Ajuda e doação
 - assertVisible:
     id: help-ad-button
 - scrollUntilVisible:
-    element:
-      id: privacy-policy-link
+    element: 'Mabesi Apps'
     direction: DOWN
     timeout: 20000
+- assertVisible: 'Mabesi Apps'
+- assertVisible: 'apps.mabesi.dev'
 - assertVisible:
     id: privacy-policy-link
 

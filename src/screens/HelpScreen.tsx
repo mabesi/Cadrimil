@@ -611,8 +611,8 @@ const styles = StyleSheet.create({
         textDecorationLine: 'underline',
     },
     privacyPolicyContainer: {
-        marginTop: 20,
-        marginBottom: 4,
+        marginTop: 8,
+        marginBottom: 0,
         alignItems: 'center',
     },
     privacyPolicyLink: {
@@ -620,7 +620,8 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         color: Colors.primary,
         textDecorationLine: 'underline',
-        padding: 8,
+        paddingVertical: 4,
+        paddingHorizontal: 8,
     },
     heartIcon: {
         fontSize: 18,
@@ -702,8 +703,8 @@ const styles = StyleSheet.create({
         textAlign: 'justify',
     },
     footer: {
-        marginTop: 20, // Reduced from 30
-        marginBottom: 10, // Reduced from 16
+        marginTop: 8,
+        marginBottom: 4,
         alignItems: 'center',
         borderTopWidth: 1,
         borderTopColor: Colors.borderLight,
