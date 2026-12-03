@@ -156,7 +156,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     android: {
         adaptiveIcon: {
             foregroundImage: './assets/adaptive-icon.png',
-            backgroundColor: '#71FA55',
+            backgroundColor: '#465A37',
         },
         package: 'com.mabesi.cadrimil',
         // Used by local builds; EAS production uses appVersionSource=remote + autoIncrement.
@@ -195,7 +195,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
             {
                 image: './assets/splash-icon.png',
                 resizeMode: 'contain',
-                backgroundColor: '#71FA55',
+                backgroundColor: '#465A37',
             },
         ],
         [
