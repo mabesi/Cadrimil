@@ -213,6 +213,7 @@ cadrimil/
 | [`docs/domain.md`](./docs/domain.md) | Glossário e regras de negócio que não podem regredir |
 | [`docs/e2e.md`](./docs/e2e.md) | Testes E2E Android com Maestro |
 | [`docs/store-release.md`](./docs/store-release.md) | Ficha, Data Safety e checklist de publicação |
+| [`docs/closed-testing.md`](./docs/closed-testing.md) | Roteiro do teste fechado e release notes |
 | [`docs/observability.md`](./docs/observability.md) | Plano de telemetria e limites de privacidade |
 | [`docs/admob.md`](./docs/admob.md) | Configuração de anúncios e consentimento |
 | [`docs/lessons/cadrimil.md`](./docs/lessons/cadrimil.md) | Lições aprendidas e dívidas técnicas |
