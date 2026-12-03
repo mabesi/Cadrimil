@@ -203,7 +203,9 @@ describe('loadMissionsWithStatus', () => {
         expect(await loadMissionsWithStatus()).toEqual({ missions: [], corrupted: true });
 
         const missionBackup = JSON.parse(storage.get(MISSIONS_CORRUPTED_BACKUP_KEY) ?? '{}');
-        expect(missionBackup.reason).toBe('invalid_mission');
+        // The first recovery copy is preserved instead of being overwritten.
+        expect(missionBackup.reason).toBe('invalid_json');
+        expect(missionBackup.payload).toBe('{not-json');
     });
 });
 

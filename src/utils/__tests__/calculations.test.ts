@@ -81,6 +81,11 @@ describe('getValorDiaria', () => {
     it('returns zero for an unknown combination', () => {
         expect(getValorDiaria('Z', '9', data)).toBe(0);
     });
+
+    it('ignores inherited prototype keys', () => {
+        expect(getValorDiaria('__proto__', 'constructor', data)).toBe(0);
+        expect(getValorDiaria('A', '__proto__', data)).toBe(0);
+    });
 });
 
 describe('calculateTotal', () => {

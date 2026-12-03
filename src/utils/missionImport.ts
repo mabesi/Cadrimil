@@ -230,6 +230,21 @@ export async function readMissionFile(uri: string): Promise<MissionImportResult>
                 return invalid('Não foi possível acessar o armazenamento temporário.');
             }
 
+            try {
+                const sourceInfo = await FileSystem.getInfoAsync(uri);
+
+                if (
+                    sourceInfo.exists &&
+                    typeof sourceInfo.size === 'number' &&
+                    sourceInfo.size > MAX_MISSION_FILE_BYTES
+                ) {
+                    return invalid('O arquivo de missão excede o limite de 2 MB.');
+                }
+            } catch {
+                // Providers are not required to expose size; the post-copy
+                // check below still rejects oversized files.
+            }
+
             temporaryFile = `${FileSystem.cacheDirectory}mission_import_${createId()}.${MISSION_FILE_EXTENSION}`;
             await FileSystem.copyAsync({ from: uri, to: temporaryFile });
             fileUri = temporaryFile;

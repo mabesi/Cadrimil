@@ -6,9 +6,16 @@ import { DateHelpers } from './dateHelpers';
  * Get the valor da diária for a specific grupo and localidade
  */
 export function getValorDiaria(grupo: string, localidade: string, data: CadrimilData): number {
-    if (data.diarias[grupo] && data.diarias[grupo][localidade]) {
-        return data.diarias[grupo][localidade];
+    // Own-property checks avoid inherited keys such as "__proto__" coming from
+    // an imported mission, which would otherwise resolve to a non-number.
+    if (Object.prototype.hasOwnProperty.call(data.diarias, grupo)) {
+        const row = data.diarias[grupo];
+
+        if (Object.prototype.hasOwnProperty.call(row, localidade)) {
+            return row[localidade];
+        }
     }
+
     return 0;
 }
 

@@ -232,7 +232,15 @@ export async function exportPDF(mission: Mission, data: CadrimilData): Promise<v
                     .substring(0, 50) || 'Relatorio';
 
             // Copy file with custom name
-            const newUri = `${FileSystem.cacheDirectory}${sanitizedName}.pdf`;
+            const cacheDirectory = FileSystem.cacheDirectory;
+
+            if (!cacheDirectory) {
+                // No writable cache directory: fall back to the print dialog.
+                await Print.printAsync({ html });
+                return;
+            }
+
+            const newUri = `${cacheDirectory}${sanitizedName}.pdf`;
             await FileSystem.copyAsync({
                 from: uri,
                 to: newUri,
@@ -244,7 +252,7 @@ export async function exportPDF(mission: Mission, data: CadrimilData): Promise<v
                 UTI: 'com.adobe.pdf',
             });
         } else {
-            console.log('Sharing is not available on this device');
+            console.warn('Sharing is not available on this device');
             // On some platforms, we might just want to print
             await Print.printAsync({ html });
         }

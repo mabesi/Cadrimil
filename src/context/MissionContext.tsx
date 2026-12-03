@@ -306,11 +306,6 @@ export function MissionProvider({ children }: { children: ReactNode }) {
             currentMissionState.id !== null ||
             currentMissionState.nomeMissao.trim().length > 0;
 
-        if (!hasCurrentWork) {
-            loadMissionFromObject(mission);
-            return Promise.resolve(true);
-        }
-
         return new Promise((resolve) => {
             let settled = false;
             const finish = (value: boolean) => {
@@ -321,8 +316,10 @@ export function MissionProvider({ children }: { children: ReactNode }) {
             };
 
             Alert.alert(
-                'Substituir cálculo atual?',
-                'A missão importada substituirá os dados do cálculo em andamento.',
+                hasCurrentWork ? 'Substituir cálculo atual?' : 'Importar missão?',
+                hasCurrentWork
+                    ? 'A missão importada substituirá os dados do cálculo em andamento.'
+                    : `"${mission.nomeMissao}" será carregada na calculadora.`,
                 [
                     {
                         text: 'Cancelar',
@@ -331,7 +328,7 @@ export function MissionProvider({ children }: { children: ReactNode }) {
                     },
                     {
                         text: 'Importar',
-                        style: 'destructive',
+                        style: hasCurrentWork ? 'destructive' : 'default',
                         onPress: () => {
                             loadMissionFromObject(mission);
                             finish(true);

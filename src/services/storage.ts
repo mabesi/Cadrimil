@@ -57,6 +57,11 @@ function withStorageLock<T>(operation: () => Promise<T>): Promise<T> {
  */
 async function quarantineCorruptedPayload(raw: string, reason: string): Promise<void> {
     try {
+        // Keep the first recovery copy; a later corruption must not destroy the
+        // payload that may still contain the user's missions.
+        const existing = await AsyncStorage.getItem(MISSIONS_CORRUPTED_BACKUP_KEY);
+        if (existing) return;
+
         await AsyncStorage.setItem(
             MISSIONS_CORRUPTED_BACKUP_KEY,
             JSON.stringify({ savedAt: new Date().toISOString(), reason, payload: raw }),

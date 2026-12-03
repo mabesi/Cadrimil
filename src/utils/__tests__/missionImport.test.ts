@@ -269,6 +269,19 @@ describe('mission file reading limits', () => {
         expect(fsMocks.readAsStringAsync).not.toHaveBeenCalled();
     });
 
+    it('rejects an oversized content:// source before copying it', async () => {
+        fsMocks.getInfoAsync.mockResolvedValueOnce({
+            exists: true,
+            size: 2 * 1024 * 1024 + 1,
+        });
+
+        await expect(readMissionFile('content://provider/mission')).resolves.toEqual({
+            ok: false,
+            error: 'O arquivo de missão excede o limite de 2 MB.',
+        });
+        expect(fsMocks.copyAsync).not.toHaveBeenCalled();
+    });
+
     it('rejects missing files', async () => {
         fsMocks.getInfoAsync.mockResolvedValue({ exists: false });
 

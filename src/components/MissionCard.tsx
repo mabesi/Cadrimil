@@ -50,8 +50,10 @@ export function MissionCard({ mission, onEdit, onDelete }: MissionCardProps) {
             }
         } catch (error) {
             console.error('Export Error:', error);
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            Alert.alert('Erro ao Exportar', `Detalhes: ${errorMessage}`);
+            Alert.alert(
+                'Erro ao Exportar',
+                'Não foi possível gerar o arquivo da missão. Tente novamente.',
+            );
         }
     };
 

@@ -349,7 +349,7 @@ Cada lição recebe uma classificação:
   - **Tag**: `ADAPT`.
 
 - **Escrita concorrente, importação sem limite e links não confiáveis** (corrigido em Dez/2026).
-  - **Decisão**: operações de storage passaram a ser serializadas por fila; importação limita arquivo a 2 MB e 200 períodos; links de decretos exigem `https:` na validação e antes de `Linking.openURL`; lookup de grupo/localidade no PDF ignora chaves herdadas do protótipo; payload corrompido é copiado para `cadrimil_missions_corrupted_backup` antes de bloquear escritas.
+  - **Decisão**: operações de storage passaram a ser serializadas por fila; importação limita arquivo a 2 MB e 200 períodos (checando `content://` antes de copiar), confirma sempre antes de carregar na calculadora, exige `https:` em decretos, ignora chaves herdadas do protótipo em cálculos/PDF, preserva a primeira cópia de payload corrompido e não expõe detalhes técnicos no alerta de exportação.
   - **Efeito**: evita perda de missão em saves simultâneos, abuso de memória por intents externas e abertura de esquemas arbitrários.
   - **Tag**: `BASE`.
 
