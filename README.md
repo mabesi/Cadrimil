@@ -216,7 +216,7 @@ cadrimil/
 | [`docs/closed-testing.md`](./docs/closed-testing.md) | Roteiro do teste fechado e release notes |
 | [`docs/observability.md`](./docs/observability.md) | Plano de telemetria e limites de privacidade |
 | [`docs/admob.md`](./docs/admob.md) | Configuração de anúncios e consentimento |
-| [`docs/lessons/cadrimil.md`](./docs/lessons/cadrimil.md) | Lições aprendidas e dívidas técnicas |
+| [`docs/lessons/cadrimil_lessons_learned.md`](./docs/lessons/cadrimil_lessons_learned.md) | Lições aprendidas e guia de transferência para agentes |
 
 ## 🧪 Qualidade
 

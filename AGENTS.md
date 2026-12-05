@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guia curto para agentes de IA que trabalharem neste repositório. O contexto completo está em `docs/lessons/cadrimil.md`.
+Guia curto para agentes de IA que trabalharem neste repositório. O contexto completo está em `docs/lessons/cadrimil_lessons_learned.md`.
 
 ## Projeto
 
